@@ -1,0 +1,1102 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shisima - Jogo de Estratégia Tradicional</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com/">
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .board-glow {
+            filter: drop-shadow(0 0 25px rgba(234, 179, 8, 0.15));
+        }
+
+        .node-pulse {
+            animation: pulse-ring 2s infinite cubic-bezier(0.4, 0, 0.6, 1);
+        }
+
+        @keyframes pulse-ring {
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.15); opacity: 1; }
+        }
+
+        .piece-shadow {
+            filter: drop-shadow(0 8px 12px rgba(0,0,0,0.5));
+        }
+
+        .selected-piece {
+            animation: bounce-select 1s infinite ease-in-out;
+        }
+
+        @keyframes bounce-select {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.-top-12{top:-3rem}.left-1\/2{left:50%}.right-5{right:1.25rem}.top-0{top:0px}.top-5{top:1.25rem}.z-10{z-index:10}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.mr-1\.5{margin-right:0.375rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-2{margin-top:0.5rem}.mt-6{margin-top:1.5rem}.flex{display:flex}.hidden{display:none}.aspect-square{aspect-ratio:1 / 1}.h-1\.5{height:0.375rem}.h-10{height:2.5rem}.h-16{height:4rem}.h-2{height:0.5rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-full{height:100%}.max-h-64{max-height:16rem}.max-h-\[90vh\]{max-height:90vh}.w-10{width:2.5rem}.w-16{width:4rem}.w-2{width:0.5rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-full{width:100%}.max-w-6xl{max-width:72rem}.max-w-\[480px\]{max-width:480px}.max-w-lg{max-width:32rem}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes ping{75%, 100%{transform:scale(2);opacity:0}}.animate-ping{animation:ping 1s cubic-bezier(0, 0, 0.2, 1) infinite}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.list-disc{list-style-type:disc}.flex-col{flex-direction:column}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.overflow-x-hidden{overflow-x:hidden}.whitespace-nowrap{white-space:nowrap}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-amber-500\/20{border-color:rgb(245 158 11 / 0.2)}.border-amber-500\/30{border-color:rgb(245 158 11 / 0.3)}.border-amber-500\/40{border-color:rgb(245 158 11 / 0.4)}.border-amber-500\/50{border-color:rgb(245 158 11 / 0.5)}.border-emerald-500\/80{border-color:rgb(16 185 129 / 0.8)}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-700\/50{border-color:rgb(51 65 85 / 0.5)}.border-slate-700\/80{border-color:rgb(51 65 85 / 0.8)}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-slate-800\/80{border-color:rgb(30 41 59 / 0.8)}.border-transparent{border-color:transparent}.border-slate-800\/60{border-color:rgb(30 41 59 / 0.6)}.border-rose-500\/80{border-color:rgb(244 63 94 / 0.8)}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.bg-amber-500\/10{background-color:rgb(245 158 11 / 0.1)}.bg-amber-500\/20{background-color:rgb(245 158 11 / 0.2)}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.bg-rose-400{--tw-bg-opacity:1;background-color:rgb(251 113 133 / var(--tw-bg-opacity, 1))}.bg-rose-500{--tw-bg-opacity:1;background-color:rgb(244 63 94 / var(--tw-bg-opacity, 1))}.bg-slate-700{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-800\/40{background-color:rgb(30 41 59 / 0.4)}.bg-slate-800\/60{background-color:rgb(30 41 59 / 0.6)}.bg-slate-800\/80{background-color:rgb(30 41 59 / 0.8)}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/80{background-color:rgb(15 23 42 / 0.8)}.bg-slate-950\/80{background-color:rgb(2 6 23 / 0.8)}.bg-slate-950\/85{background-color:rgb(2 6 23 / 0.85)}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.bg-gradient-to-tr{background-image:linear-gradient(to top right, var(--tw-gradient-stops))}.from-amber-500{--tw-gradient-from:#f59e0b var(--tw-gradient-from-position);--tw-gradient-to:rgb(245 158 11 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.to-yellow-300{--tw-gradient-to:#fde047 var(--tw-gradient-to-position)}.to-yellow-400{--tw-gradient-to:#facc15 var(--tw-gradient-to-position)}.p-1\.5{padding:0.375rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-6{padding:1.5rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.pl-5{padding-left:1.25rem}.pr-1{padding-right:0.25rem}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-\[10px\]{font-size:10px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-rose-400{--tw-text-opacity:1;color:rgb(251 113 133 / var(--tw-text-opacity, 1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.opacity-0{opacity:0}.opacity-60{opacity:0.6}.opacity-100{opacity:1}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-amber-500\/20{--tw-shadow-color:rgb(245 158 11 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.shadow-amber-500\/25{--tw-shadow-color:rgb(245 158 11 / 0.25);--tw-shadow:var(--tw-shadow-colored)}.shadow-emerald-500\/30{--tw-shadow-color:rgb(16 185 129 / 0.3);--tw-shadow:var(--tw-shadow-colored)}.shadow-rose-500\/30{--tw-shadow-color:rgb(244 63 94 / 0.3);--tw-shadow:var(--tw-shadow-colored)}.outline-none{outline:2px solid transparent;outline-offset:2px}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-200{transition-duration:200ms}.duration-300{transition-duration:300ms}.duration-500{transition-duration:500ms}.hover\:bg-amber-400:hover{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.hover\:from-amber-400:hover{--tw-gradient-from:#fbbf24 var(--tw-gradient-from-position);--tw-gradient-to:rgb(251 191 36 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:to-yellow-300:hover{--tw-gradient-to:#fde047 var(--tw-gradient-to-position)}.hover\:stroke-slate-400:hover{stroke:#94a3b8}.hover\:text-slate-200:hover{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.focus\:border-amber-500:focus{--tw-border-opacity:1;border-color:rgb(245 158 11 / var(--tw-border-opacity, 1))}@media (min-width: 640px){.sm\:block{display:block}.sm\:inline{display:inline}}@media (min-width: 1024px){.lg\:max-h-80{max-height:20rem}.lg\:w-80{width:20rem}.lg\:flex-row{flex-direction:row}}</style>    <link rel="stylesheet" href="common.css">
+</head>
+<body class="h-full flex flex-col justify-between overflow-x-hidden antialiased bg-radial-gradient">
+
+    <header class="w-full border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-40 px-4 py-3">
+        <div class="max-w-6xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 to-yellow-300 flex items-center justify-center text-slate-950 font-black text-xl shadow-lg shadow-amber-500/20">
+                    S
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+                        SHISIMA
+                        <span class="text-xs px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 font-semibold border border-amber-500/20">Quênia</span>
+                    </h1>
+                    <p class="text-xs text-slate-400 hidden sm:block">Alinhe 3 peças e domine o centro do tabuleiro</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button id="btn-sound" title="Alternar Som" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors border border-slate-700/50">
+                    <i class="fa-solid fa-volume-high text-base"></i>
+                </button>
+                <button id="btn-rules" title="Regras do Jogo" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition-colors border border-slate-700/50 flex items-center gap-2">
+                    <i class="fa-solid fa-book-open text-amber-400"></i>
+                    <span class="hidden sm:inline">Regras</span>
+                </button>
+                <button id="btn-restart" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold transition-colors shadow-lg shadow-amber-500/20 flex items-center gap-2">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    <span>Novo Jogo</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl w-full mx-auto p-4 flex-1 flex flex-col lg:flex-row items-center justify-center gap-6">
+        
+        <!-- Left Panel: Players & Turn Info -->
+        <div class="w-full lg:w-80 flex flex-col gap-4">
+            
+            <!-- Game Mode Selector -->
+            <div class="p-1.5 bg-slate-800/80 rounded-2xl border border-slate-700/50 flex gap-1">
+                <button id="mode-pve" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all duration-200 bg-amber-500 text-slate-950 shadow">
+                    <i class="fa-solid fa-robot mr-1.5"></i> vs Computador
+                </button>
+                <button id="mode-pvp" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all duration-200 text-slate-400 hover:text-slate-200">
+                    <i class="fa-solid fa-users mr-1.5"></i> 2 Jogadores
+                </button>
+            </div>
+
+            <!-- AI Difficulty Level (visible in PvE mode) -->
+            <div id="ai-difficulty-container" class="bg-slate-800/40 p-3 rounded-2xl border border-slate-800 flex items-center justify-between text-xs">
+                <span class="text-slate-400 font-medium"><i class="fa-solid fa-sliders text-amber-400 mr-1.5"></i> Dificuldade da IA:</span>
+                <select id="ai-difficulty" class="bg-slate-900 text-slate-200 font-semibold px-2.5 py-1 rounded-lg border border-slate-700 outline-none focus:border-amber-500">
+                    <option value="easy">Fácil</option>
+                    <option value="medium" selected="">Média</option>
+                    <option value="hard">Imbatível</option>
+                </select>
+            </div>
+
+            <!-- Player 1 Card -->
+            <div id="card-p1" class="p-4 rounded-2xl bg-slate-800/60 border-2 shadow-lg transition-all duration-300 relative overflow-hidden border-emerald-500/80 opacity-100">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-full bg-emerald-500 flex items-center justify-center text-slate-950 font-bold shadow-md shadow-emerald-500/30">
+                            P1
+                        </div>
+                        <div>
+                            <p class="font-bold text-sm text-emerald-400" id="name-p1">Jogador 1</p>
+                            <p class="text-xs text-slate-400">Peças Verdes</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span id="score-p1" class="text-2xl font-black text-white">2</span>
+                        <p class="text-[10px] uppercase font-bold text-slate-500">Vitórias</p>
+                    </div>
+                </div>
+                <div id="badge-p1" class="mt-2 text-xs font-bold text-emerald-400 items-center gap-1.5 flex">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> Sua vez de jogar
+                </div>
+            </div>
+
+            <!-- Player 2 / AI Card -->
+            <div id="card-p2" class="p-4 rounded-2xl bg-slate-800/60 border-2 transition-all duration-300 relative overflow-hidden border-transparent opacity-60">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-full bg-rose-500 flex items-center justify-center text-white font-bold shadow-md shadow-rose-500/30">
+                            P2
+                        </div>
+                        <div>
+                            <p class="font-bold text-sm text-rose-400" id="name-p2">Computador (IA)</p>
+                            <p class="text-xs text-slate-400">Peças Vermelhas</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span id="score-p2" class="text-2xl font-black text-white">0</span>
+                        <p class="text-[10px] uppercase font-bold text-slate-500">Vitórias</p>
+                    </div>
+                </div>
+                <div id="badge-p2" class="mt-2 text-xs font-bold text-rose-400 items-center gap-1.5 hidden">
+                    <span class="w-2 h-2 rounded-full bg-rose-400 animate-ping"></span> Pensando...
+                </div>
+            </div>
+
+            <!-- Center Node Rule Warning Box -->
+            <div id="center-rule-box" class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-start gap-3">
+                <i class="fa-solid fa-circle-dot text-amber-400 text-lg mt-0.5"></i>
+                <div>
+                    <h4 class="text-xs font-bold text-amber-400 uppercase tracking-wider">Regra da Casa Central</h4>
+                    <p id="center-rule-status" class="text-xs text-slate-300 mt-0.5">A casa central está livre. Limite máximo: 3 rodadas consecutivas.</p>
+                    <div class="flex gap-1 mt-2" id="center-ticks">
+                        <div class="h-1.5 flex-1 rounded-full bg-slate-700 transition-colors" id="tick-1"></div>
+                        <div class="h-1.5 flex-1 rounded-full bg-slate-700 transition-colors" id="tick-2"></div>
+                        <div class="h-1.5 flex-1 rounded-full bg-slate-700 transition-colors" id="tick-3"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Center Panel: The Game Board -->
+        <div class="flex-1 flex flex-col items-center justify-center relative w-full max-w-[480px]">
+            
+            <!-- Toast Notification Banner -->
+            <div id="toast-banner" class="absolute -top-12 left-1/2 -translate-x-1/2 bg-slate-800 text-amber-300 text-xs font-bold px-4 py-2 rounded-xl border border-amber-500/40 shadow-xl transition-opacity duration-300 z-30 flex items-center gap-2 whitespace-nowrap opacity-0 pointer-events-none">
+                <i class="fa-solid fa-triangle-exclamation text-amber-400"></i>
+                <span id="toast-msg">P2: Casa central ocupada por 3 rodadas! Mova a peça central!</span>
+            </div>
+
+            <!-- SVG Board Container -->
+            <div class="w-full aspect-square relative flex items-center justify-center p-2">
+                <svg id="shisima-board" viewBox="0 0 500 500" class="w-full h-full board-glow select-none">
+                    <!-- Definitions for gradients and shadows -->
+                    <defs>
+                        <radialgradient id="bg-grad" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#1e293b"></stop>
+                            <stop offset="100%" stop-color="#0f172a"></stop>
+                        </radialgradient>
+                        <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+                            <fedropshadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity="0.6"></fedropshadow>
+                        </filter>
+                        <filter id="glow-p1" x="-30%" y="-30%" width="160%" height="160%">
+                            <fedropshadow dx="0" dy="0" stdDeviation="8" flood-color="#10b981" flood-opacity="0.8"></fedropshadow>
+                        </filter>
+                        <filter id="glow-p2" x="-30%" y="-30%" width="160%" height="160%">
+                            <fedropshadow dx="0" dy="0" stdDeviation="8" flood-color="#f43f5e" flood-opacity="0.8"></fedropshadow>
+                        </filter>
+                    </defs>
+
+                    <!-- Board Outer Circle Ring -->
+                    <circle cx="250" cy="250" r="215" fill="none" stroke="#334155" stroke-width="8" stroke-dasharray="6 6"></circle>
+                    
+                    <!-- Octagon/Circle Main Perimeter Grid Lines -->
+                    <polygon points="250,50 391,109 450,250 391,391 250,450 109,391 50,250 109,109" fill="none" stroke="#475569" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></polygon>
+
+                    <!-- Radial Lines Connecting Perimeter to Center Node -->
+                    <g stroke="#475569" stroke-width="4" stroke-linecap="round">
+                        <line x1="250" y1="50" x2="250" y2="250"></line>
+                        <line x1="391" y1="109" x2="250" y2="250"></line>
+                        <line x1="450" y1="250" x2="250" y2="250"></line>
+                        <line x1="391" y1="391" x2="250" y2="250"></line>
+                        <line x1="250" y1="450" x2="250" y2="250"></line>
+                        <line x1="109" y1="391" x2="250" y2="250"></line>
+                        <line x1="50" y1="250" x2="250" y2="250"></line>
+                        <line x1="109" y1="109" x2="250" y2="250"></line>
+                    </g>
+
+                    <!-- Winning Line Highlight Group (Dynamically drawn) -->
+                    <line id="winning-line" x1="450" y1="250" x2="50" y2="250" stroke="#f59e0b" stroke-width="12" stroke-linecap="round" class="transition-all duration-500 opacity-0"></line>
+
+                    <!-- Board Nodes (Houses/Casas) -->
+                    <g id="nodes-group"><circle cx="250" cy="50" r="22" fill="#0f172a" stroke="#334155" stroke-width="3" class="cursor-pointer transition-all hover:stroke-slate-400"></circle><text x="250" y="54" text-anchor="middle" fill="#475569" font-size="10" font-weight="bold" pointer-events="none">N1</text><circle cx="391" cy="109" r="22" fill="#0f172a" stroke="#334155" stroke-width="3" class="cursor-pointer transition-all hover:stroke-slate-400"></circle><text x="391" y="113" text-anchor="middle" fill="#475569" font-size="10" font-weight="bold" pointer-events="none">N2</text><circle cx="450" cy="250" r="22" fill="#0f172a" stroke="#334155" stroke-width="3" class="cursor-pointer transition-all hover:stroke-slate-400"></circle><text x="450" y="254" text-anchor="middle" fill="#475569" font-size="10" font-weight="bold" pointer-events="none">N3</text><circle cx="391" cy="391" r="22" fill="#0f172a" stroke="#334155" stroke-width="3" class="cursor-pointer transition-all hover:stroke-slate-400"></circle><text x="391" y="395" text-anchor="middle" fill="#475569" font-size="10" font-weight="bold" pointer-events="none">N4</text><circle cx="250" cy="450" r="22" fill="#0f172a" stroke="#334155" stroke-width="3" class="cursor-pointer transition-all hover:stroke-slate-400"></circle><text x="250" y="454" text-anchor="middle" fill="#475569" font-size="10" font-weight="bold" pointer-events="none">N5</text><circle cx="109" cy="391" r="22" fill="#0f172a" stroke="#334155" stroke-width="3" class="cursor-pointer transition-all hover:stroke-slate-400"></circle><text x="109" y="395" text-anchor="middle" fill="#475569" font-size="10" font-weight="bold" pointer-events="none">N6</text><circle cx="50" cy="250" r="22" fill="#0f172a" stroke="#334155" stroke-width="3" class="cursor-pointer transition-all hover:stroke-slate-400"></circle><text x="50" y="254" text-anchor="middle" fill="#475569" font-size="10" font-weight="bold" pointer-events="none">N7</text><circle cx="109" cy="109" r="22" fill="#0f172a" stroke="#334155" stroke-width="3" class="cursor-pointer transition-all hover:stroke-slate-400"></circle><text x="109" y="113" text-anchor="middle" fill="#475569" font-size="10" font-weight="bold" pointer-events="none">N8</text><circle cx="250" cy="250" r="26" fill="#1e293b" stroke="#f59e0b" stroke-width="4" class="cursor-pointer transition-all hover:stroke-slate-400"></circle><text x="250" y="254" text-anchor="middle" fill="#f59e0b" font-size="10" font-weight="bold" pointer-events="none">SHISIMA</text></g>
+
+                    <!-- Game Pieces Layer -->
+                    <g id="pieces-group"><g class="cursor-pointer transition-transform duration-200 "><circle cx="250" cy="50" r="18" fill="#10b981" stroke="#047857" stroke-width="3" filter="url(#glow-p1)"></circle><circle cx="250" cy="50" r="10" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.6"></circle></g><g class="cursor-pointer transition-transform duration-200 "><circle cx="391" cy="109" r="18" fill="#10b981" stroke="#047857" stroke-width="3" filter="url(#glow-p1)"></circle><circle cx="391" cy="109" r="10" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.6"></circle></g><g class="cursor-pointer transition-transform duration-200 "><circle cx="391" cy="391" r="18" fill="#f43f5e" stroke="#be123c" stroke-width="3" filter="url(#glow-p2)"></circle><circle cx="391" cy="391" r="10" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.6"></circle></g><g class="cursor-pointer transition-transform duration-200 "><circle cx="250" cy="450" r="18" fill="#f43f5e" stroke="#be123c" stroke-width="3" filter="url(#glow-p2)"></circle><circle cx="250" cy="450" r="10" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.6"></circle></g><g class="cursor-pointer transition-transform duration-200 "><circle cx="109" cy="391" r="18" fill="#f43f5e" stroke="#be123c" stroke-width="3" filter="url(#glow-p2)"></circle><circle cx="109" cy="391" r="10" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.6"></circle></g><g class="cursor-pointer transition-transform duration-200 "><circle cx="109" cy="109" r="18" fill="#10b981" stroke="#047857" stroke-width="3" filter="url(#glow-p1)"></circle><circle cx="109" cy="109" r="10" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.6"></circle></g></g>
+
+                    <!-- Valid Target Destination Highlights -->
+                    <g id="highlights-group"></g>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Right Panel: History & Tips -->
+        <div class="w-full lg:w-80 flex flex-col gap-4">
+            
+            <!-- Quick Strategy Card -->
+            <div class="bg-slate-800/40 p-4 rounded-2xl border border-slate-800">
+                <h3 class="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-2">
+                    <i class="fa-solid fa-lightbulb"></i> Dica Tática
+                </h3>
+                <p id="tactical-tip" class="text-xs text-slate-300 mt-2 leading-relaxed">
+                    O centro do tabuleiro dá acesso a todas as outras casas. Use-o com sabedoria, mas lembre-se do limite de 3 rodadas!
+                </p>
+            </div>
+
+            <!-- Move History Log -->
+            <div class="bg-slate-800/40 p-4 rounded-2xl border border-slate-800 flex-1 flex flex-col max-h-64 lg:max-h-80">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                        <i class="fa-solid fa-list-ol text-slate-500"></i> Histórico de Jogadas
+                    </h3>
+                    <span id="move-count" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">0 jogadas</span>
+                </div>
+                <div id="history-list" class="flex-1 overflow-y-auto pr-1 space-y-1.5 text-xs text-slate-300 font-mono">
+                <div class="py-1 border-b border-slate-800/60 flex items-center justify-between">
+                    <span>Partida iniciada. Jogador 1 (Verde) começa.</span>
+                    <span class="text-[10px] text-slate-500">#1</span>
+                </div>
+            </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full py-3 text-center text-xs text-slate-500 border-t border-slate-800/80">
+        Shisima - Jogo Tradicional Queniano • Desenvolvido com HTML5 &amp; Tailwind CSS
+    </footer>
+
+    <!-- Modal: Rules & How to Play -->
+    <div id="modal-rules" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="bg-slate-900 border border-slate-700/80 max-w-lg w-full rounded-3xl p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <button id="close-rules" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-colors">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl font-bold">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl font-bold text-white">Como Jogar Shisima</h2>
+                    <p class="text-xs text-amber-400">Origem: Quênia (África Oriental)</p>
+                </div>
+            </div>
+
+            <div class="space-y-4 text-xs leading-relaxed text-slate-300">
+                <div class="p-3 bg-slate-800/60 rounded-2xl border border-slate-700/50">
+                    <h3 class="font-bold text-amber-400 mb-1 text-sm"><i class="fa-solid fa-bullseye mr-1.5"></i> Objetivo do Jogo</h3>
+                    <p>O objetivo principal é alinhar as suas 3 peças em uma linha reta passando pelo centro antes do seu oponente.</p>
+                </div>
+
+                <div class="space-y-2">
+                    <h3 class="font-bold text-slate-200 text-sm"><i class="fa-solid fa-list-check text-amber-400 mr-1.5"></i> Regras Principais:</h3>
+                    <ul class="list-disc pl-5 space-y-1.5 text-slate-300">
+                        <li><strong>Tabuleiro:</strong> Formado por 8 casas periféricas e 1 casa central (chamada de <i>Shisima</i>, que significa "poço de água").</li>
+                        <li><strong>Posicionamento Inicial:</strong> Cada jogador começa com 3 peças posicionadas em casas adjacentes do seu lado do tabuleiro. O centro inicia vazio.</li>
+                        <li><strong>Movimentação:</strong> Em sua vez, mova uma peça para uma casa livre adjacente conectada por uma linha. Não é permitido saltar sobre peças.</li>
+                        <li class="text-amber-300 font-semibold">
+                            <strong>Casa Central:</strong> A casa central só pode ser ocupada pelo mesmo jogador por até 3 rodadas consecutivas. Se não conseguir alinhar no período, você será obrigado a desocupá-la!
+                        </li>
+                        <li><strong>Vitória:</strong> Vença alinhando suas 3 peças em linha reta (diametralmente atravessando o centro).</li>
+                    </ul>
+                </div>
+            </div>
+
+            <button id="btn-understood" class="w-full mt-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition-colors">
+                Entendido, Vamos Jogar!
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal: Victory Celebration -->
+    <div id="modal-win" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 flex items-center justify-center p-4 transition-opacity duration-300 opacity-0 pointer-events-none">
+        <canvas id="fireworks-canvas" class="absolute inset-0 pointer-events-none" width="2101" height="926"></canvas>
+        
+        <div class="bg-slate-900 border border-amber-500/50 max-w-sm w-full rounded-3xl p-6 shadow-2xl text-center relative z-10 animate-bounce-short">
+            <div class="w-16 h-16 rounded-3xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-3xl mx-auto mb-3 border border-amber-500/30">
+                <i class="fa-solid fa-trophy animate-pulse"></i>
+            </div>
+            
+            <h2 id="win-title" class="text-2xl font-black text-white">Vitória do Jogador 1!</h2>
+            <p id="win-message" class="text-xs text-slate-300 mt-1 mb-6">Jogador 1 (Verde) conseguiu alinhar 3 peças na linha reta!</p>
+
+            <button id="btn-play-again" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/25 hover:from-amber-400 hover:to-yellow-300 transition-all">
+                Jogar Novamente
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /* Web Audio API Sound Synthesizer */
+        class AudioEngine {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            }
+
+            playSelect() {
+                if (this.muted) return;
+                this.init();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, this.ctx.currentTime); // C5
+                osc.frequency.exponentialRampToValueAtTime(659.25, this.ctx.currentTime + 0.08); // E5
+                gain.gain.setValueAtTime(0.15, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.08);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.08);
+            }
+
+            playMove() {
+                if (this.muted) return;
+                this.init();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(300, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(150, this.ctx.currentTime + 0.12);
+                gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.12);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.12);
+            }
+
+            playWarning() {
+                if (this.muted) return;
+                this.init();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(220, this.ctx.currentTime);
+                osc.frequency.setValueAtTime(180, this.ctx.currentTime + 0.1);
+                gain.gain.setValueAtTime(0.15, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.25);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.25);
+            }
+
+            playWin() {
+                if (this.muted) return;
+                this.init();
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime + idx * 0.12);
+                    gain.gain.setValueAtTime(0.2, this.ctx.currentTime + idx * 0.12);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + idx * 0.12 + 0.35);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(this.ctx.currentTime + idx * 0.12);
+                    osc.stop(this.ctx.currentTime + idx * 0.12 + 0.35);
+                });
+            }
+        }
+
+        const audio = new AudioEngine();
+
+        // Node Coordinates on 500x500 SVG Board
+        // Perimeter nodes indexed 0 to 7 clockwise starting top.
+        // Node 8 is Center.
+        const NODE_COORDS = [
+            { x: 250, y: 50,  label: "N1" }, // 0: Top
+            { x: 391, y: 109, label: "N2" }, // 1: Top-Right
+            { x: 450, y: 250, label: "N3" }, // 2: Right
+            { x: 391, y: 391, label: "N4" }, // 3: Bottom-Right
+            { x: 250, y: 450, label: "N5" }, // 4: Bottom
+            { x: 109, y: 391, label: "N6" }, // 5: Bottom-Left
+            { x: 50,  y: 250, label: "N7" }, // 6: Left
+            { x: 109, y: 109, label: "N8" }, // 7: Top-Left
+            { x: 250, y: 250, label: "C"  }  // 8: Center
+        ];
+
+        // Board Graph Adjacency List
+        const ADJACENCY = {
+            0: [7, 1, 8],
+            1: [0, 2, 8],
+            2: [1, 3, 8],
+            3: [2, 4, 8],
+            4: [3, 5, 8],
+            5: [4, 6, 8],
+            6: [5, 7, 8],
+            7: [6, 0, 8],
+            8: [0, 1, 2, 3, 4, 5, 6, 7]
+        };
+
+        // Winning combinations: Straight lines passing through center
+        const WINNING_LINES = [
+            [0, 8, 4], // Vertical
+            [2, 8, 6], // Horizontal
+            [1, 8, 5], // Diagonal 1
+            [7, 8, 3]  // Diagonal 2
+        ];
+
+        // Game State Variables
+        let gameState = {
+            board: Array(9).fill(null), // null, 1 (P1), or 2 (P2)
+            currentPlayer: 1, // 1 or 2
+            selectedNode: null,
+            validMoves: [],
+            isVsAI: true,
+            aiDifficulty: 'medium',
+            centerOccupant: null,
+            centerTurns: 0,
+            scores: { p1: 0, p2: 0 },
+            history: [],
+            gameOver: false,
+            centerMandatoryMove: false
+        };
+
+        function initGame() {
+            // Initial setup:
+            // P1 (Green) on top: Nodes 7, 0, 1
+            // P2 (Red) on bottom: Nodes 3, 4, 5
+            // Nodes 2, 6 and 8 (Center) empty
+            gameState.board = [1, 1, null, 2, 2, 2, null, 1, null];
+            gameState.currentPlayer = 1;
+            gameState.selectedNode = null;
+            gameState.validMoves = [];
+            gameState.centerOccupant = null;
+            gameState.centerTurns = 0;
+            gameState.history = [];
+            gameState.gameOver = false;
+            gameState.centerMandatoryMove = false;
+
+            hideWinningLine();
+            renderBoard();
+            updateUI();
+            logHistory("Partida iniciada. Jogador 1 (Verde) começa.");
+        }
+
+        function renderBoard() {
+            const nodesGroup = document.getElementById('nodes-group');
+            const piecesGroup = document.getElementById('pieces-group');
+            const highlightsGroup = document.getElementById('highlights-group');
+
+            nodesGroup.innerHTML = '';
+            piecesGroup.innerHTML = '';
+            highlightsGroup.innerHTML = '';
+
+            // Render Nodes
+            NODE_COORDS.forEach((coord, idx) => {
+                const isCenter = (idx === 8);
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', coord.x);
+                circle.setAttribute('cy', coord.y);
+                circle.setAttribute('r', isCenter ? 26 : 22);
+                circle.setAttribute('fill', isCenter ? '#1e293b' : '#0f172a');
+                circle.setAttribute('stroke', isCenter ? '#f59e0b' : '#334155');
+                circle.setAttribute('stroke-width', isCenter ? '4' : '3');
+                circle.setAttribute('class', 'cursor-pointer transition-all hover:stroke-slate-400');
+                circle.onclick = () => handleNodeClick(idx);
+                nodesGroup.appendChild(circle);
+
+                // Node Label
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', coord.x);
+                text.setAttribute('y', coord.y + 4);
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('fill', isCenter ? '#f59e0b' : '#475569');
+                text.setAttribute('font-size', '10');
+                text.setAttribute('font-weight', 'bold');
+                text.setAttribute('pointer-events', 'none');
+                text.textContent = isCenter ? 'SHISIMA' : coord.label;
+                nodesGroup.appendChild(text);
+            });
+
+            // Render Highlights for Valid Destinations
+            gameState.validMoves.forEach(targetIdx => {
+                const coord = NODE_COORDS[targetIdx];
+                const highlight = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                highlight.setAttribute('cx', coord.x);
+                highlight.setAttribute('cy', coord.y);
+                highlight.setAttribute('r', 28);
+                highlight.setAttribute('fill', 'none');
+                highlight.setAttribute('stroke', '#38bdf8');
+                highlight.setAttribute('stroke-width', '4');
+                highlight.setAttribute('stroke-dasharray', '6 4');
+                highlight.setAttribute('class', 'node-pulse cursor-pointer');
+                highlight.onclick = () => handleNodeClick(targetIdx);
+                highlightsGroup.appendChild(highlight);
+            });
+
+            // Render Pieces
+            gameState.board.forEach((player, idx) => {
+                if (player !== null) {
+                    const coord = NODE_COORDS[idx];
+                    const isSelected = (gameState.selectedNode === idx);
+
+                    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                    g.setAttribute('class', `cursor-pointer transition-transform duration-200 ${isSelected ? 'selected-piece' : ''}`);
+                    g.onclick = () => handleNodeClick(idx);
+
+                    const piece = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    piece.setAttribute('cx', coord.x);
+                    piece.setAttribute('cy', coord.y);
+                    piece.setAttribute('r', '18');
+                    piece.setAttribute('fill', player === 1 ? '#10b981' : '#f43f5e');
+                    piece.setAttribute('stroke', player === 1 ? '#047857' : '#be123c');
+                    piece.setAttribute('stroke-width', '3');
+                    piece.setAttribute('filter', player === 1 ? 'url(#glow-p1)' : 'url(#glow-p2)');
+
+                    // Inner Decorator Ring
+                    const innerRing = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    innerRing.setAttribute('cx', coord.x);
+                    innerRing.setAttribute('cy', coord.y);
+                    innerRing.setAttribute('r', '10');
+                    innerRing.setAttribute('fill', 'none');
+                    innerRing.setAttribute('stroke', '#ffffff');
+                    innerRing.setAttribute('stroke-width', '2');
+                    innerRing.setAttribute('opacity', '0.6');
+
+                    g.appendChild(piece);
+                    g.appendChild(innerRing);
+                    piecesGroup.appendChild(g);
+                }
+            });
+        }
+
+        function handleNodeClick(nodeIndex) {
+            if (gameState.gameOver) return;
+            if (gameState.isVsAI && gameState.currentPlayer === 2) return; // Prevent clicking during AI turn
+
+            const occupant = gameState.board[nodeIndex];
+
+            // If clicking on player's own piece -> Select it
+            if (occupant === gameState.currentPlayer) {
+
+                // Check center rule constraint
+                if (gameState.centerMandatoryMove && gameState.board[8] === gameState.currentPlayer) {
+                    if (nodeIndex !== 8) {
+                        showToast("Atenção! Você DEVE mover a peça central para fora do centro!");
+                        audio.playWarning();
+                        return;
+                    }
+                }
+
+                gameState.selectedNode = nodeIndex;
+                gameState.validMoves = getValidMovesForNode(nodeIndex, gameState.board);
+                audio.playSelect();
+                renderBoard();
+                return;
+            }
+
+            // If a piece is already selected and clicking an empty valid destination -> Execute Move
+            if (gameState.selectedNode !== null && gameState.validMoves.includes(nodeIndex)) {
+                executeMove(gameState.selectedNode, nodeIndex);
+            }
+        }
+
+        function getValidMovesForNode(fromNode, boardState) {
+            // Adjacent empty nodes
+            const adjacent = ADJACENCY[fromNode];
+            return adjacent.filter(toNode => boardState[toNode] === null);
+        }
+
+        function executeMove(fromNode, toNode) {
+            const player = gameState.currentPlayer;
+
+            // Update Board
+            gameState.board[fromNode] = null;
+            gameState.board[toNode] = player;
+            gameState.selectedNode = null;
+            gameState.validMoves = [];
+
+            audio.playMove();
+
+            const fromName = NODE_COORDS[fromNode].label;
+            const toName = NODE_COORDS[toNode].label;
+            logHistory(`P${player}: ${fromName} &rarr; ${toName}`);
+
+            // Check Central Node Occupation Rule
+            if (toNode === 8) {
+                // Moved into center
+                if (gameState.centerOccupant === player) {
+                    gameState.centerTurns++;
+                } else {
+                    gameState.centerOccupant = player;
+                    gameState.centerTurns = 1;
+                }
+            } else if (fromNode === 8) {
+                // Moved out of center
+                if (gameState.centerOccupant === player) {
+                    gameState.centerOccupant = null;
+                    gameState.centerTurns = 0;
+                    gameState.centerMandatoryMove = false;
+                }
+            } else if (gameState.board[8] === null) {
+                gameState.centerOccupant = null;
+                gameState.centerTurns = 0;
+                gameState.centerMandatoryMove = false;
+            }
+
+            // Check Win Condition
+            const winningCombination = checkWin(gameState.board, player);
+            if (winningCombination) {
+                handleVictory(player, winningCombination);
+                return;
+            }
+
+            // Switch Turn
+            gameState.currentPlayer = player === 1 ? 2 : 1;
+
+            // Check Center Limit for the NEXT player before their turn starts
+            if (gameState.board[8] === gameState.currentPlayer) {
+                if (gameState.centerOccupant === gameState.currentPlayer) {
+                    gameState.centerTurns++;
+                    if (gameState.centerTurns >= 3) {
+                        gameState.centerMandatoryMove = true;
+                        showToast(`P${gameState.currentPlayer}: Casa central ocupada por 3 rodadas! Mova a peça central!`);
+                        audio.playWarning();
+                    }
+                }
+            } else {
+                gameState.centerMandatoryMove = false;
+            }
+
+            renderBoard();
+            updateUI();
+
+            // Trigger AI if PvE mode
+            if (!gameState.gameOver && gameState.isVsAI && gameState.currentPlayer === 2) {
+                setTimeout(makeAIMove, 600);
+            }
+        }
+
+        function checkWin(boardState, player) {
+            for (let line of WINNING_LINES) {
+                if (boardState[line[0]] === player &&
+                    boardState[line[1]] === player &&
+                    boardState[line[2]] === player) {
+                    return line;
+                }
+            }
+            return null;
+        }
+
+        function makeAIMove() {
+            if (gameState.gameOver) return;
+
+            const possibleMoves = getAllValidMoves(gameState.board, 2, gameState.centerMandatoryMove);
+            if (possibleMoves.length === 0) return;
+
+            let selectedMove;
+
+            if (gameState.aiDifficulty === 'easy') {
+                // Random move
+                selectedMove = possibleMoves[Math.floor(Math.random() * possibleMoves.length)];
+            } else if (gameState.aiDifficulty === 'medium') {
+                // Checks instant win, instant block, or heuristic random
+                selectedMove = getSmartMove(gameState.board, 2, possibleMoves);
+            } else {
+                // Minimax with Alpha-Beta Pruning
+                selectedMove = getBestMoveMinimax(gameState.board, 2, possibleMoves);
+            }
+
+            if (selectedMove) {
+                executeMove(selectedMove.from, selectedMove.to);
+            }
+        }
+
+        function getAllValidMoves(boardState, player, forceCenterMove) {
+            const moves = [];
+
+            // If mandatory center move is active for player
+            if (forceCenterMove && boardState[8] === player) {
+                const centerDestinations = getValidMovesForNode(8, boardState);
+                centerDestinations.forEach(to => {
+                    moves.push({ from: 8, to: to });
+                });
+                return moves;
+            }
+
+            boardState.forEach((occupant, nodeIdx) => {
+                if (occupant === player) {
+                    const dests = getValidMovesForNode(nodeIdx, boardState);
+                    dests.forEach(toNode => {
+                        moves.push({ from: nodeIdx, to: toNode });
+                    });
+                }
+            });
+            return moves;
+        }
+
+        function getSmartMove(boardState, player, moves) {
+            const opponent = player === 1 ? 2 : 1;
+
+            // 1. Check if AI can win immediately
+            for (let move of moves) {
+                const tempBoard = [...boardState];
+                tempBoard[move.from] = null;
+                tempBoard[move.to] = player;
+                if (checkWin(tempBoard, player)) return move;
+            }
+
+            // 2. Check if opponent can win on next turn and block them
+            for (let move of moves) {
+                const tempBoard = [...boardState];
+                tempBoard[move.from] = null;
+                tempBoard[move.to] = player;
+                
+                // See if opponent has winning move after this
+                const oppMoves = getAllValidMoves(tempBoard, opponent, false);
+                let opponentCanWin = false;
+                for (let oppMove of oppMoves) {
+                    const testBoard = [...tempBoard];
+                    testBoard[oppMove.from] = null;
+                    testBoard[oppMove.to] = opponent;
+                    if (checkWin(testBoard, opponent)) {
+                        opponentCanWin = true;
+                        break;
+                    }
+                }
+                if (!opponentCanWin && move.to === 8) return move; // Prefer center
+            }
+
+            // Fallback: Pick center move if available, otherwise random
+            const centerMove = moves.find(m => m.to === 8);
+            if (centerMove) return centerMove;
+
+            return moves[Math.floor(Math.random() * moves.length)];
+        }
+
+        function getBestMoveMinimax(boardState, player, moves) {
+            let bestScore = -Infinity;
+            let bestMove = moves[0];
+
+            for (let move of moves) {
+                const tempBoard = [...boardState];
+                tempBoard[move.from] = null;
+                tempBoard[move.to] = player;
+
+                let score = minimax(tempBoard, 0, false, -Infinity, Infinity, 4);
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestMove = move;
+                }
+            }
+
+            return bestMove;
+        }
+
+        function minimax(boardState, depth, isMaximizing, alpha, beta, maxDepth) {
+            if (checkWin(boardState, 2)) return 100 - depth;
+            if (checkWin(boardState, 1)) return depth - 100;
+            if (depth >= maxDepth) return evaluateBoard(boardState);
+
+            const currentPlayer = isMaximizing ? 2 : 1;
+            const moves = getAllValidMoves(boardState, currentPlayer, false);
+
+            if (moves.length === 0) return 0;
+
+            if (isMaximizing) {
+                let maxEval = -Infinity;
+                for (let move of moves) {
+                    const tempBoard = [...boardState];
+                    tempBoard[move.from] = null;
+                    tempBoard[move.to] = 2;
+                    let evalVal = minimax(tempBoard, depth + 1, false, alpha, beta, maxDepth);
+                    maxEval = Math.max(maxEval, evalVal);
+                    alpha = Math.max(alpha, evalVal);
+                    if (beta <= alpha) break;
+                }
+                return maxEval;
+            } else {
+                let minEval = Infinity;
+                for (let move of moves) {
+                    const tempBoard = [...boardState];
+                    tempBoard[move.from] = null;
+                    tempBoard[move.to] = 1;
+                    let evalVal = minimax(tempBoard, depth + 1, true, alpha, beta, maxDepth);
+                    minEval = Math.min(minEval, evalVal);
+                    beta = Math.min(beta, evalVal);
+                    if (beta <= alpha) break;
+                }
+                return minEval;
+            }
+        }
+
+        function evaluateBoard(boardState) {
+            let score = 0;
+            // Center control
+            if (boardState[8] === 2) score += 15;
+            if (boardState[8] === 1) score -= 15;
+
+            // Alignment potential
+            WINNING_LINES.forEach(line => {
+                const p2Count = line.filter(idx => boardState[idx] === 2).length;
+                const p1Count = line.filter(idx => boardState[idx] === 1).length;
+                if (p2Count === 2 && p1Count === 0) score += 10;
+                if (p1Count === 2 && p2Count === 0) score -= 10;
+            });
+
+            return score;
+        }
+
+        function updateUI() {
+            const cardP1 = document.getElementById('card-p1');
+            const cardP2 = document.getElementById('card-p2');
+            const badgeP1 = document.getElementById('badge-p1');
+            const badgeP2 = document.getElementById('badge-p2');
+
+            if (gameState.currentPlayer === 1) {
+                cardP1.classList.add('border-emerald-500/80', 'opacity-100');
+                cardP1.classList.remove('border-transparent', 'opacity-60');
+                badgeP1.classList.remove('hidden');
+                badgeP1.classList.add('flex');
+
+                cardP2.classList.remove('border-rose-500/80', 'opacity-100');
+                cardP2.classList.add('border-transparent', 'opacity-60');
+                badgeP2.classList.add('hidden');
+                badgeP2.classList.remove('flex');
+            } else {
+                cardP2.classList.add('border-rose-500/80', 'opacity-100');
+                cardP2.classList.remove('border-transparent', 'opacity-60');
+                badgeP2.classList.remove('hidden');
+                badgeP2.classList.add('flex');
+
+                cardP1.classList.remove('border-emerald-500/80', 'opacity-100');
+                cardP1.classList.add('border-transparent', 'opacity-60');
+                badgeP1.classList.add('hidden');
+                badgeP1.classList.remove('flex');
+            }
+
+            // Update Center Rule Ticks
+            const tick1 = document.getElementById('tick-1');
+            const tick2 = document.getElementById('tick-2');
+            const tick3 = document.getElementById('tick-3');
+            const statusText = document.getElementById('center-rule-status');
+
+            const occupant = gameState.board[8];
+            const turns = gameState.centerTurns;
+
+            [tick1, tick2, tick3].forEach(t => t.className = 'h-1.5 flex-1 rounded-full bg-slate-700 transition-colors');
+
+            if (occupant !== null) {
+                const colorClass = occupant === 1 ? 'bg-emerald-400' : 'bg-rose-400';
+                if (turns >= 1) tick1.className = `h-1.5 flex-1 rounded-full ${colorClass}`;
+                if (turns >= 2) tick2.className = `h-1.5 flex-1 rounded-full ${colorClass}`;
+                if (turns >= 3) tick3.className = `h-1.5 flex-1 rounded-full ${colorClass} animate-pulse`;
+
+                statusText.innerHTML = `Ocupado pelo <strong class="${occupant === 1 ? 'text-emerald-400' : 'text-rose-400'}">Jogador ${occupant}</strong>: ${turns}/3 rodadas.`;
+            } else {
+                statusText.textContent = 'A casa central está livre. Limite máximo: 3 rodadas consecutivas.';
+            }
+
+            // Move Counter
+            document.getElementById('move-count').textContent = `${gameState.history.length} jogadas`;
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast-banner');
+            const toastMsg = document.getElementById('toast-msg');
+            toastMsg.textContent = message;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            toast.classList.add('opacity-100');
+            setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 3000);
+        }
+
+        function logHistory(msg) {
+            gameState.history.unshift(msg);
+            const historyList = document.getElementById('history-list');
+            historyList.innerHTML = gameState.history.map((item, idx) => `
+                <div class="py-1 border-b border-slate-800/60 flex items-center justify-between">
+                    <span>${item}</span>
+                    <span class="text-[10px] text-slate-500">#${gameState.history.length - idx}</span>
+                </div>
+            `).join('');
+        }
+
+        function handleVictory(player, winningLine) {
+            gameState.gameOver = true;
+            if (player === 1) gameState.scores.p1++;
+            else gameState.scores.p2++;
+
+            document.getElementById('score-p1').textContent = gameState.scores.p1;
+            document.getElementById('score-p2').textContent = gameState.scores.p2;
+
+            drawWinningLine(winningLine);
+            audio.playWin();
+
+            const winnerName = player === 1 ? 'Jogador 1 (Verde)' : (gameState.isVsAI ? 'Computador (IA)' : 'Jogador 2 (Vermelho)');
+            
+            setTimeout(() => {
+                document.getElementById('win-title').textContent = `Vitória do ${player === 1 ? 'Jogador 1!' : (gameState.isVsAI ? 'Computador!' : 'Jogador 2!')}`;
+                document.getElementById('win-message').textContent = `${winnerName} conseguiu alinhar 3 peças na linha reta!`;
+                
+                const winModal = document.getElementById('modal-win');
+                winModal.classList.remove('opacity-0', 'pointer-events-none');
+                winModal.classList.add('opacity-100');
+                
+                startFireworks();
+            }, 800);
+        }
+
+        function drawWinningLine(lineIndices) {
+            const p1 = NODE_COORDS[lineIndices[0]];
+            const p2 = NODE_COORDS[lineIndices[2]];
+
+            const winLine = document.getElementById('winning-line');
+            winLine.setAttribute('x1', p1.x);
+            winLine.setAttribute('y1', p1.y);
+            winLine.setAttribute('x2', p2.x);
+            winLine.setAttribute('y2', p2.y);
+            winLine.classList.remove('opacity-0');
+            winLine.classList.add('opacity-100');
+        }
+
+        function hideWinningLine() {
+            const winLine = document.getElementById('winning-line');
+            winLine.classList.remove('opacity-100');
+            winLine.classList.add('opacity-0');
+        }
+
+        /* Fireworks Effect for Victory Modal */
+        function startFireworks() {
+            const canvas = document.getElementById('fireworks-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const particles = [];
+            const colors = ['#f59e0b', '#10b981', '#f43f5e', '#38bdf8', '#a855f7'];
+
+            for (let i = 0; i < 80; i++) {
+                particles.push({
+                    x: canvas.width / 2,
+                    y: canvas.height / 2,
+                    vx: (Math.random() - 0.5) * 12,
+                    vy: (Math.random() - 0.5) * 12,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    radius: Math.random() * 4 + 2,
+                    alpha: 1
+                });
+            }
+
+            function animate() {
+                if (!gameState.gameOver) return;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                particles.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.alpha -= 0.015;
+                    ctx.globalAlpha = Math.max(0, p.alpha);
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = p.color;
+                    ctx.fill();
+                });
+
+                if (particles.some(p => p.alpha > 0)) {
+                    requestAnimationFrame(animate);
+                }
+            }
+            animate();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initGame();
+
+            // Game Mode Buttons
+            const btnPvE = document.getElementById('mode-pve');
+            const btnPvP = document.getElementById('mode-pvp');
+            const aiDiffContainer = document.getElementById('ai-difficulty-container');
+            const nameP2 = document.getElementById('name-p2');
+
+            btnPvE.addEventListener('click', () => {
+                gameState.isVsAI = true;
+                btnPvE.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all duration-200 bg-amber-500 text-slate-950 shadow';
+                btnPvP.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all duration-200 text-slate-400 hover:text-slate-200';
+                aiDiffContainer.classList.remove('hidden');
+                nameP2.textContent = 'Computador (IA)';
+                initGame();
+            });
+
+            btnPvP.addEventListener('click', () => {
+                gameState.isVsAI = false;
+                btnPvP.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all duration-200 bg-amber-500 text-slate-950 shadow';
+                btnPvE.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all duration-200 text-slate-400 hover:text-slate-200';
+                aiDiffContainer.classList.add('hidden');
+                nameP2.textContent = 'Jogador 2';
+                initGame();
+            });
+
+            // AI Difficulty Select
+            document.getElementById('ai-difficulty').addEventListener('change', (e) => {
+                gameState.aiDifficulty = e.target.value;
+            });
+
+            // Restart Button
+            document.getElementById('btn-restart').addEventListener('click', () => {
+                audio.playSelect();
+                initGame();
+            });
+
+            // Play Again Button in Modal
+            document.getElementById('btn-play-again').addEventListener('click', () => {
+                const winModal = document.getElementById('modal-win');
+                winModal.classList.remove('opacity-100');
+                winModal.classList.add('opacity-0', 'pointer-events-none');
+                initGame();
+            });
+
+            // Rules Modal Controls
+            const modalRules = document.getElementById('modal-rules');
+            document.getElementById('btn-rules').addEventListener('click', () => {
+                audio.playSelect();
+                modalRules.classList.remove('opacity-0', 'pointer-events-none');
+                modalRules.classList.add('opacity-100');
+            });
+
+            document.getElementById('close-rules').addEventListener('click', () => {
+                modalRules.classList.remove('opacity-100');
+                modalRules.classList.add('opacity-0', 'pointer-events-none');
+            });
+
+            document.getElementById('btn-understood').addEventListener('click', () => {
+                modalRules.classList.remove('opacity-100');
+                modalRules.classList.add('opacity-0', 'pointer-events-none');
+            });
+
+            // Sound Toggle
+            const btnSound = document.getElementById('btn-sound');
+            btnSound.addEventListener('click', () => {
+                audio.muted = !audio.muted;
+                btnSound.innerHTML = audio.muted ? 
+                    '<i class="fa-solid fa-volume-xmark text-base text-rose-400"></i>' : 
+                    '<i class="fa-solid fa-volume-high text-base"></i>';
+            });
+        });
+    </script>
+
+    <script src="common.js"></script>
+</body></html>

@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yoté - Jogo de Estratégia Africano</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            touch-action: manipulation; /* Previne zoom duplo no mobile */
+        }
+        
+        .board-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+            padding: 12px;
+            background-color: #8B5A2B; /* Cor de madeira escura */
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .cell {
+            aspect-ratio: 1 / 1;
+            background-color: #D2B48C; /* Cor de madeira clara */
+            border-radius: 8px;
+            position: relative;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: inset 0 4px 6px rgba(0,0,0,0.1);
+            transition: all 0.2s ease;
+        }
+
+        .cell:hover {
+            background-color: #e3c59d;
+        }
+
+        .cell.valid-move::after {
+            content: '';
+            width: 25%;
+            height: 25%;
+            background-color: rgba(34, 197, 94, 0.6);
+            border-radius: 50%;
+            position: absolute;
+        }
+        
+        .cell.valid-capture::after {
+            content: '';
+            width: 25%;
+            height: 25%;
+            background-color: rgba(239, 68, 68, 0.6);
+            border-radius: 50%;
+            position: absolute;
+        }
+
+        .piece {
+            width: 80%;
+            height: 80%;
+            border-radius: 50%;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3), inset 0 -4px 6px rgba(0,0,0,0.2);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 10;
+        }
+
+        .piece.red {
+            background: radial-gradient(circle at 30% 30%, #ef4444, #991b1b);
+        }
+
+        .piece.blue {
+            background: radial-gradient(circle at 30% 30%, #3b82f6, #1e3a8a);
+        }
+
+        .piece.selected {
+            transform: scale(1.1) translateY(-4px);
+            box-shadow: 0 8px 12px rgba(0,0,0,0.4), inset 0 -4px 6px rgba(0,0,0,0.2), 0 0 0 4px rgba(255, 255, 255, 0.5);
+        }
+
+        .piece.removable {
+            animation: pulse-danger 1.5s infinite;
+            cursor: crosshair;
+        }
+
+        @keyframes pulse-danger {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+        }
+
+        /* Estilos para as peças na reserva (estoque) */
+        .reserve-container {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 4px;
+            max-width: 150px;
+        }
+        .reserve-piece {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .pulse-text {
+            animation: text-pulse 2s infinite;
+        }
+        @keyframes text-pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.right-4{right:1rem}.top-4{top:1rem}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mb-4{margin-bottom:1rem}.mt-1{margin-top:0.25rem}.mt-2{margin-top:0.5rem}.mt-4{margin-top:1rem}.mt-6{margin-top:1.5rem}.flex{display:flex}.hidden{display:none}.max-h-\[90vh\]{max-height:90vh}.min-h-\[36px\]{min-height:36px}.min-h-screen{min-height:100vh}.w-full{width:100%}.max-w-6xl{max-width:72rem}.max-w-\[600px\]{max-width:600px}.max-w-md{max-width:28rem}.flex-grow{flex-grow:1}.list-disc{list-style-type:disc}.flex-col{flex-direction:column}.items-center{align-items:center}.justify-center{justify-content:center}.gap-6{gap:1.5rem}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.overflow-y-auto{overflow-y:auto}.rounded{border-radius:0.25rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border-l-4{border-left-width:4px}.border-t-4{border-top-width:4px}.border-blue-500{--tw-border-opacity:1;border-color:rgb(59 130 246 / var(--tw-border-opacity, 1))}.border-red-500{--tw-border-opacity:1;border-color:rgb(239 68 68 / var(--tw-border-opacity, 1))}.bg-black{--tw-bg-opacity:1;background-color:rgb(0 0 0 / var(--tw-bg-opacity, 1))}.bg-gray-700{--tw-bg-opacity:1;background-color:rgb(55 65 81 / var(--tw-bg-opacity, 1))}.bg-gray-800{--tw-bg-opacity:1;background-color:rgb(31 41 55 / var(--tw-bg-opacity, 1))}.bg-gray-900{--tw-bg-opacity:1;background-color:rgb(17 24 39 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-yellow-600{--tw-bg-opacity:1;background-color:rgb(202 138 4 / var(--tw-bg-opacity, 1))}.bg-blue-500{--tw-bg-opacity:1;background-color:rgb(59 130 246 / var(--tw-bg-opacity, 1))}.bg-red-500{--tw-bg-opacity:1;background-color:rgb(239 68 68 / var(--tw-bg-opacity, 1))}.bg-opacity-50{--tw-bg-opacity:0.5}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.pl-5{padding-left:1.25rem}.text-center{text-align:center}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-semibold{font-weight:600}.tracking-tight{letter-spacing:-0.025em}.text-blue-600{--tw-text-opacity:1;color:rgb(37 99 235 / var(--tw-text-opacity, 1))}.text-gray-300{--tw-text-opacity:1;color:rgb(209 213 219 / var(--tw-text-opacity, 1))}.text-gray-500{--tw-text-opacity:1;color:rgb(107 114 128 / var(--tw-text-opacity, 1))}.text-gray-600{--tw-text-opacity:1;color:rgb(75 85 99 / var(--tw-text-opacity, 1))}.text-gray-700{--tw-text-opacity:1;color:rgb(55 65 81 / var(--tw-text-opacity, 1))}.text-gray-800{--tw-text-opacity:1;color:rgb(31 41 55 / var(--tw-text-opacity, 1))}.text-gray-900{--tw-text-opacity:1;color:rgb(17 24 39 / var(--tw-text-opacity, 1))}.text-red-600{--tw-text-opacity:1;color:rgb(220 38 38 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-yellow-500{--tw-text-opacity:1;color:rgb(234 179 8 / var(--tw-text-opacity, 1))}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-300{transition-duration:300ms}.hover\:bg-gray-600:hover{--tw-bg-opacity:1;background-color:rgb(75 85 99 / var(--tw-bg-opacity, 1))}.hover\:bg-gray-900:hover{--tw-bg-opacity:1;background-color:rgb(17 24 39 / var(--tw-bg-opacity, 1))}.hover\:bg-yellow-700:hover{--tw-bg-opacity:1;background-color:rgb(161 98 7 / var(--tw-bg-opacity, 1))}.hover\:text-gray-800:hover{--tw-text-opacity:1;color:rgb(31 41 55 / var(--tw-text-opacity, 1))}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 768px){.md\:w-64{width:16rem}.md\:flex-row{flex-direction:row}.md\:items-start{align-items:flex-start}}</style>    <link rel="stylesheet" href="common.css">
+</head>
+<body class="text-gray-800 flex flex-col min-h-screen">
+
+    <header class="bg-gray-900 text-white p-4 text-center shadow-md">
+        <h1 class="text-3xl font-bold tracking-tight text-yellow-500">Yoté</h1>
+        <p class="text-sm text-gray-300 mt-1">O clássico jogo de estratégia e captura</p>
+        <button onclick="toggleRules()" class="mt-2 text-xs bg-gray-700 hover:bg-gray-600 px-3 py-1 rounded transition">
+            Ver Regras
+        </button>
+    </header>
+
+    <!-- Modal de Regras -->
+    <div id="rulesModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex justify-center items-center p-4 hidden">
+        <div class="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 max-h-[90vh] overflow-y-auto relative">
+            <button onclick="toggleRules()" class="absolute top-4 right-4 text-gray-500 hover:text-gray-800 font-bold text-xl">×</button>
+            <h2 class="text-2xl font-bold mb-4 text-gray-900">Regras do Jogo</h2>
+            <ul class="list-disc pl-5 space-y-2 text-sm text-gray-700">
+                <li><strong>Objetivo:</strong> Capturar ou bloquear todas as peças do adversário.</li>
+                <li><strong>O Tabuleiro:</strong> Começa vazio. Cada jogador tem 12 peças.</li>
+                <li><strong>Na sua vez:</strong> Você pode <strong>colocar</strong> uma nova peça num espaço vazio, <strong>mover</strong> uma peça já no tabuleiro, ou <strong>capturar</strong>.</li>
+                <li><strong>Movimento:</strong> Horizontal ou vertical para um espaço vazio adjacente (nunca na diagonal).</li>
+                <li><strong>Captura:</strong> Salte sobre a peça do adversário para um espaço vazio logo atrás dela (horizontal ou vertical). A peça saltada é removida.</li>
+                <li><strong>Regra Especial de Captura:</strong> Sempre que você captura uma peça pulando sobre ela, <strong>você deve escolher e remover MAIS UMA peça qualquer do adversário</strong> que esteja no tabuleiro!</li>
+                <li><strong>Fim de Jogo:</strong> Um jogador vence ao capturar todas as peças do outro, ou bloqueá-las sem movimentos.</li>
+                <li><strong>Empate:</strong> Se ambos os jogadores ficarem com 3 peças ou menos (sem reservas), a partida empata.</li>
+            </ul>
+            <button onclick="toggleRules()" class="w-full mt-6 bg-yellow-600 hover:bg-yellow-700 text-white font-bold py-2 px-4 rounded transition">Entendido!</button>
+        </div>
+    </div>
+
+    <main class="flex-grow flex flex-col md:flex-row justify-center items-center md:items-start p-4 gap-6 w-full max-w-6xl mx-auto mt-4">
+        
+        <!-- Painel Jogador 1 (Vermelho) -->
+        <div class="bg-white rounded-xl shadow-lg p-5 w-full md:w-64 flex flex-col items-center border-t-4 border-red-500">
+            <h2 class="text-xl font-bold text-red-600 mb-2">Jogador 1</h2>
+            <div class="text-sm font-semibold text-gray-600 mb-1">Peças na Reserva: <span id="p1-reserve-count">8</span></div>
+            <div id="p1-reserve" class="reserve-container mb-4 min-h-[36px]"><div class="reserve-piece bg-red-500"></div><div class="reserve-piece bg-red-500"></div><div class="reserve-piece bg-red-500"></div><div class="reserve-piece bg-red-500"></div><div class="reserve-piece bg-red-500"></div><div class="reserve-piece bg-red-500"></div><div class="reserve-piece bg-red-500"></div><div class="reserve-piece bg-red-500"></div></div>
+            
+            <div class="text-sm font-semibold text-gray-600 mb-1">Peças no Tabuleiro: <span id="p1-board-count">2</span></div>
+            <div class="text-sm font-semibold text-gray-600">Peças Capturadas: <span id="p1-captured">2</span></div>
+        </div>
+
+        <!-- Área Central: Status e Tabuleiro -->
+        <div class="flex flex-col items-center w-full max-w-[600px]">
+            
+            <!-- Barra de Status -->
+            <div id="status-bar" class="w-full bg-white rounded-lg shadow-md p-4 mb-4 text-center border-l-4 transition-colors duration-300 border-blue-500">
+                <h3 id="status-title" class="text-lg font-bold text-blue-600">Vez do Jogador 2</h3>
+                <p id="status-message" class="text-sm text-gray-600 mt-1 font-semibold">Coloque uma peça num espaço vazio OU mova uma peça existente.</p>
+            </div>
+
+            <!-- Tabuleiro -->
+            <div id="board" class="board-grid"><div class="cell" data-index="0"></div><div class="cell" data-index="1"></div><div class="cell" data-index="2"></div><div class="cell" data-index="3"><div class="piece blue"></div></div><div class="cell" data-index="4"></div><div class="cell" data-index="5"></div><div class="cell" data-index="6"></div><div class="cell" data-index="7"></div><div class="cell" data-index="8"><div class="piece red"></div></div><div class="cell" data-index="9"></div><div class="cell" data-index="10"></div><div class="cell" data-index="11"></div><div class="cell" data-index="12"></div><div class="cell" data-index="13"><div class="piece red"></div></div><div class="cell" data-index="14"></div><div class="cell" data-index="15"><div class="piece blue"></div></div><div class="cell" data-index="16"></div><div class="cell" data-index="17"></div><div class="cell" data-index="18"></div><div class="cell" data-index="19"></div><div class="cell" data-index="20"></div><div class="cell" data-index="21"></div><div class="cell" data-index="22"></div><div class="cell" data-index="23"></div><div class="cell" data-index="24"></div><div class="cell" data-index="25"></div><div class="cell" data-index="26"></div><div class="cell" data-index="27"></div><div class="cell" data-index="28"></div><div class="cell" data-index="29"></div></div>
+            
+            <button onclick="resetGame()" class="mt-6 bg-gray-800 hover:bg-gray-900 text-white font-semibold py-2 px-6 rounded-full shadow transition-transform active:scale-95">
+                Reiniciar Partida
+            </button>
+        </div>
+
+        <!-- Painel Jogador 2 (Azul) -->
+        <div class="bg-white rounded-xl shadow-lg p-5 w-full md:w-64 flex flex-col items-center border-t-4 border-blue-500">
+            <h2 class="text-xl font-bold text-blue-600 mb-2">Jogador 2</h2>
+            <div class="text-sm font-semibold text-gray-600 mb-1">Peças na Reserva: <span id="p2-reserve-count">8</span></div>
+            <div id="p2-reserve" class="reserve-container mb-4 min-h-[36px]"><div class="reserve-piece bg-blue-500"></div><div class="reserve-piece bg-blue-500"></div><div class="reserve-piece bg-blue-500"></div><div class="reserve-piece bg-blue-500"></div><div class="reserve-piece bg-blue-500"></div><div class="reserve-piece bg-blue-500"></div><div class="reserve-piece bg-blue-500"></div><div class="reserve-piece bg-blue-500"></div></div>
+            
+            <div class="text-sm font-semibold text-gray-600 mb-1">Peças no Tabuleiro: <span id="p2-board-count">2</span></div>
+            <div class="text-sm font-semibold text-gray-600">Peças Capturadas: <span id="p2-captured">2</span></div>
+        </div>
+        
+    </main>
+
+    <script>
+        // Configurações do Jogo
+        const COLS = 6;
+        const ROWS = 5;
+        const TOTAL_CELLS = COLS * ROWS;
+        const INITIAL_PIECES = 12;
+
+        // Estados do Jogo
+        const STATE_PLAYING = 'PLAYING'; // Movimento normal ou colocação
+        const STATE_EXTRA_REMOVAL = 'EXTRA_REMOVAL'; // Escolhendo peça para remover após captura
+        const STATE_GAME_OVER = 'GAME_OVER';
+
+        // Variáveis de Estado
+        let board = Array(TOTAL_CELLS).fill(null); // null, 'p1', 'p2'
+        let currentPlayer = 'p1';
+        let gameState = STATE_PLAYING;
+        let selectedCellIndex = null;
+        let validMoves = [];
+        let validCaptures = [];
+        
+        // Atributos dos jogadores
+        let players = {
+            p1: { id: 'p1', name: 'Jogador 1', color: 'red', reserve: INITIAL_PIECES, captured: 0 },
+            p2: { id: 'p2', name: 'Jogador 2', color: 'blue', reserve: INITIAL_PIECES, captured: 0 }
+        };
+
+        // Elementos DOM
+        const boardElement = document.getElementById('board');
+        const statusBar = document.getElementById('status-bar');
+        const statusTitle = document.getElementById('status-title');
+        const statusMessage = document.getElementById('status-message');
+        const rulesModal = document.getElementById('rulesModal');
+
+        function initGame() {
+            board = Array(TOTAL_CELLS).fill(null);
+            currentPlayer = 'p1';
+            gameState = STATE_PLAYING;
+            selectedCellIndex = null;
+            validMoves = [];
+            validCaptures = [];
+            
+            players.p1.reserve = INITIAL_PIECES;
+            players.p1.captured = 0;
+            players.p2.reserve = INITIAL_PIECES;
+            players.p2.captured = 0;
+
+            createBoardDOM();
+            updateUI();
+        }
+
+        function createBoardDOM() {
+            boardElement.innerHTML = '';
+            for (let i = 0; i < TOTAL_CELLS; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'cell';
+                cell.dataset.index = i;
+                cell.addEventListener('click', () => handleCellClick(i));
+                boardElement.appendChild(cell);
+            }
+        }
+
+        function toggleRules() {
+            if (rulesModal.classList.contains('hidden')) {
+                rulesModal.classList.remove('hidden');
+            } else {
+                rulesModal.classList.add('hidden');
+            }
+        }
+
+        function handleCellClick(index) {
+            if (gameState === STATE_GAME_OVER) return;
+
+            if (gameState === STATE_EXTRA_REMOVAL) {
+                handleExtraRemovalClick(index);
+                return;
+            }
+
+            const clickedPiece = board[index];
+
+            // 1. Clicar em uma própria peça para selecioná-la
+            if (clickedPiece === currentPlayer) {
+                if (selectedCellIndex === index) {
+                    // Deselecionar se clicar na mesma
+                    selectedCellIndex = null;
+                    validMoves = [];
+                    validCaptures = [];
+                } else {
+                    selectedCellIndex = index;
+                    calculateValidActions(index);
+                }
+                updateUI();
+                return;
+            }
+
+            // 2. Clicar em um espaço vazio
+            if (clickedPiece === null) {
+                // Tentar mover ou capturar com a peça selecionada
+                if (selectedCellIndex !== null) {
+                    const moveIndex = validMoves.indexOf(index);
+                    const captureIndex = validCaptures.findIndex(c => c.target === index);
+
+                    if (captureIndex !== -1) {
+                        executeCapture(selectedCellIndex, validCaptures[captureIndex]);
+                    } else if (moveIndex !== -1) {
+                        executeMove(selectedCellIndex, index);
+                    } else {
+                        // Clicou num espaço vazio inválido enquanto tinha peça selecionada (deseleciona)
+                        selectedCellIndex = null;
+                        validMoves = [];
+                        validCaptures = [];
+                        updateUI();
+                    }
+                } 
+                // Colocar nova peça (se não houver peça selecionada e tiver reserva)
+                else if (players[currentPlayer].reserve > 0) {
+                    executePlacement(index);
+                }
+            }
+        }
+
+        function executePlacement(index) {
+            board[index] = currentPlayer;
+            players[currentPlayer].reserve--;
+            endTurn();
+        }
+
+        function executeMove(fromIndex, toIndex) {
+            board[toIndex] = board[fromIndex];
+            board[fromIndex] = null;
+            selectedCellIndex = null;
+            endTurn();
+        }
+
+        function executeCapture(fromIndex, captureData) {
+            // Move a peça
+            board[captureData.target] = board[fromIndex];
+            board[fromIndex] = null;
+            
+            // Remove a peça capturada
+            board[captureData.jumped] = null;
+            players[currentPlayer].captured++;
+            
+            selectedCellIndex = null;
+            validMoves = [];
+            validCaptures = [];
+
+            // Verifica se o adversário ainda tem peças no tabuleiro para a regra de remoção extra
+            const opponent = currentPlayer === 'p1' ? 'p2' : 'p1';
+            const opponentPiecesOnBoard = board.filter(cell => cell === opponent).length;
+
+            if (opponentPiecesOnBoard > 0) {
+                gameState = STATE_EXTRA_REMOVAL;
+                updateUI();
+            } else {
+                endTurn();
+            }
+        }
+
+        function handleExtraRemovalClick(index) {
+            const opponent = currentPlayer === 'p1' ? 'p2' : 'p1';
+            
+            // O jogador deve clicar em uma peça do adversário
+            if (board[index] === opponent) {
+                board[index] = null; // Remove a peça
+                players[currentPlayer].captured++;
+                gameState = STATE_PLAYING;
+                endTurn();
+            } else {
+                // Feedback visual leve (opcional) poderia ser adicionado aqui, mas a UI já bloqueia os cliques visuais
+            }
+        }
+
+        function calculateValidActions(index) {
+            validMoves = [];
+            validCaptures = [];
+            
+            const row = Math.floor(index / COLS);
+            const col = index % COLS;
+            const opponent = currentPlayer === 'p1' ? 'p2' : 'p1';
+
+            // Direções: Cima, Baixo, Esquerda, Direita
+            const directions = [
+                { dr: -1, dc: 0 }, // Cima
+                { dr: 1, dc: 0 },  // Baixo
+                { dr: 0, dc: -1 }, // Esquerda
+                { dr: 0, dc: 1 }   // Direita
+            ];
+
+            for (let dir of directions) {
+                // Verifica Movimento Simples (1 casa)
+                let r1 = row + dir.dr;
+                let c1 = col + dir.dc;
+                if (isValidPos(r1, c1)) {
+                    let idx1 = r1 * COLS + c1;
+                    if (board[idx1] === null) {
+                        validMoves.push(idx1);
+                    } 
+                    // Verifica Captura (Pulo sobre 1 casa)
+                    else if (board[idx1] === opponent) {
+                        let r2 = r1 + dir.dr;
+                        let c2 = c1 + dir.dc;
+                        if (isValidPos(r2, c2)) {
+                            let idx2 = r2 * COLS + c2;
+                            if (board[idx2] === null) {
+                                validCaptures.push({ target: idx2, jumped: idx1 });
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        function isValidPos(r, c) {
+            return r >= 0 && r < ROWS && c >= 0 && c < COLS;
+        }
+
+        function endTurn() {
+            if (checkGameOver()) return;
+
+            currentPlayer = currentPlayer === 'p1' ? 'p2' : 'p1';
+            selectedCellIndex = null;
+            validMoves = [];
+            validCaptures = [];
+            
+            // Se o próximo jogador não tiver movimentos válidos nem peças para colocar, ele perde por bloqueio
+            if (isPlayerBlocked(currentPlayer)) {
+                gameState = STATE_GAME_OVER;
+                const winnerName = currentPlayer === 'p1' ? players.p2.name : players.p1.name;
+                updateStatusUI(`Fim de Jogo! ${winnerName} venceu por bloqueio!`, 'As peças adversárias não podem se mover.', currentPlayer === 'p1' ? 'blue' : 'red');
+                updateUI();
+                return;
+            }
+
+            updateUI();
+        }
+
+        function isPlayerBlocked(player) {
+            if (players[player].reserve > 0) return false; // Pode colocar peça
+
+            // Verifica se alguma peça do jogador no tabuleiro pode se mover ou capturar
+            for (let i = 0; i < TOTAL_CELLS; i++) {
+                if (board[i] === player) {
+                    const originalCurrentPlayer = currentPlayer;
+                    currentPlayer = player; // Força contexto temporário
+                    calculateValidActions(i);
+                    const canMove = validMoves.length > 0 || validCaptures.length > 0;
+                    currentPlayer = originalCurrentPlayer; // Restaura contexto
+                    
+                    // Limpa variáveis globais alteradas pelo calculateValidActions
+                    validMoves = [];
+                    validCaptures = [];
+                    
+                    if (canMove) return false;
+                }
+            }
+            return true; // Nenhuma peça pôde se mover
+        }
+
+        function checkGameOver() {
+            let p1PiecesOnBoard = board.filter(c => c === 'p1').length;
+            let p2PiecesOnBoard = board.filter(c => c === 'p2').length;
+
+            let p1Total = p1PiecesOnBoard + players.p1.reserve;
+            let p2Total = p2PiecesOnBoard + players.p2.reserve;
+
+            // Vitória por eliminação
+            if (p1Total === 0) {
+                gameState = STATE_GAME_OVER;
+                updateStatusUI(`Fim de Jogo! ${players.p2.name} venceu!`, 'O Jogador 1 ficou sem peças.', 'blue');
+                updateUI();
+                return true;
+            }
+            if (p2Total === 0) {
+                gameState = STATE_GAME_OVER;
+                updateStatusUI(`Fim de Jogo! ${players.p1.name} venceu!`, 'O Jogador 2 ficou sem peças.', 'red');
+                updateUI();
+                return true;
+            }
+
+            // Empate: "Se ambos os jogadores ficarem com 3 peças ou menos no tabuleiro" (E não tiverem reservas)
+            if (players.p1.reserve === 0 && players.p2.reserve === 0 && p1PiecesOnBoard <= 3 && p2PiecesOnBoard <= 3) {
+                gameState = STATE_GAME_OVER;
+                updateStatusUI('Fim de Jogo! Empate.', 'Ambos os jogadores possuem 3 peças ou menos no tabuleiro.', 'gray');
+                updateUI();
+                return true;
+            }
+
+            return false;
+        }
+
+        function updateUI() {
+            // Atualiza Tabuleiro Visual
+            const cells = boardElement.children;
+            const opponent = currentPlayer === 'p1' ? 'p2' : 'p1';
+
+            for (let i = 0; i < TOTAL_CELLS; i++) {
+                let cell = cells[i];
+                cell.innerHTML = '';
+                cell.className = 'cell'; // Reseta classes
+
+                // Renderiza a Peça se houver
+                if (board[i] !== null) {
+                    const piece = document.createElement('div');
+                    piece.className = `piece ${players[board[i]].color}`;
+                    
+                    // Efeitos Visuais baseados no estado
+                    if (selectedCellIndex === i) {
+                        piece.classList.add('selected');
+                    }
+                    if (gameState === STATE_EXTRA_REMOVAL && board[i] === opponent) {
+                        piece.classList.add('removable');
+                    }
+
+                    cell.appendChild(piece);
+                }
+
+                // Efeitos de Movimento/Captura Válidos
+                if (gameState === STATE_PLAYING) {
+                    if (validMoves.includes(i)) {
+                        cell.classList.add('valid-move');
+                    }
+                    const captureData = validCaptures.find(c => c.target === i);
+                    if (captureData) {
+                        cell.classList.add('valid-capture');
+                    }
+                }
+            }
+
+            // Atualiza Painéis Laterais
+            updatePlayerPanel('p1');
+            updatePlayerPanel('p2');
+
+            // Atualiza Barra de Status
+            if (gameState !== STATE_GAME_OVER) {
+                const colorTheme = players[currentPlayer].color;
+                
+                // Estilo da barra
+                statusBar.className = `w-full bg-white rounded-lg shadow-md p-4 mb-4 text-center border-l-4 transition-colors duration-300`;
+                if (colorTheme === 'red') statusBar.classList.add('border-red-500');
+                if (colorTheme === 'blue') statusBar.classList.add('border-blue-500');
+
+                if (gameState === STATE_PLAYING) {
+                    statusTitle.innerText = `Vez do ${players[currentPlayer].name}`;
+                    statusTitle.className = `text-lg font-bold text-${colorTheme}-600`;
+                    
+                    if (players[currentPlayer].reserve > 0) {
+                        statusMessage.innerText = "Coloque uma peça num espaço vazio OU mova uma peça existente.";
+                    } else {
+                        statusMessage.innerText = "Selecione e mova uma de suas peças.";
+                    }
+                    statusMessage.classList.remove('pulse-text', 'text-red-600');
+                } else if (gameState === STATE_EXTRA_REMOVAL) {
+                    statusTitle.innerText = `Captura dupla!`;
+                    statusTitle.className = `text-lg font-bold text-red-600`;
+                    statusMessage.innerText = `Excelente! Agora clique em MAIS UMA peça do adversário para retirá-la.`;
+                    statusMessage.classList.add('pulse-text', 'text-red-600', 'font-semibold');
+                }
+            }
+        }
+
+        function updatePlayerPanel(playerId) {
+            const p = players[playerId];
+            document.getElementById(`${playerId}-reserve-count`).innerText = p.reserve;
+            document.getElementById(`${playerId}-board-count`).innerText = board.filter(c => c === playerId).length;
+            document.getElementById(`${playerId}-captured`).innerText = p.captured;
+
+            const reserveContainer = document.getElementById(`${playerId}-reserve`);
+            reserveContainer.innerHTML = '';
+            for (let i = 0; i < p.reserve; i++) {
+                const dot = document.createElement('div');
+                dot.className = `reserve-piece bg-${p.color}-500`;
+                reserveContainer.appendChild(dot);
+            }
+        }
+
+        function updateStatusUI(title, message, colorPrefix) {
+            statusTitle.innerText = title;
+            statusMessage.innerText = message;
+            statusTitle.className = `text-lg font-bold text-${colorPrefix}-600`;
+            statusMessage.className = `text-sm text-gray-700 mt-1 font-medium`;
+            
+            statusBar.className = `w-full bg-white rounded-lg shadow-md p-4 mb-4 text-center border-l-4 border-${colorPrefix}-500 transition-colors duration-300`;
+        }
+
+        function resetGame() {
+            initGame();
+        }
+
+        // Iniciar o jogo assim que a página carregar
+        window.onload = function() {
+            initGame();
+        };
+
+    </script>
+
+    <script src="common.js"></script>
+</body></html>

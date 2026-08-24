@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tsoro Yematatu - Jogo Africano de Matemática</title>
+    <style>
+        .board-point {
+            transition: transform 0.2s ease, fill 0.2s ease, stroke 0.2s ease;
+            cursor: pointer;
+        }
+        .board-point:hover {
+            transform: scale(1.15);
+            transform-origin: center;
+        }
+        .piece {
+            transition: all 0.25s ease-out;
+            cursor: pointer;
+        }
+        .color-dot {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.15s ease, border-width 0.15s ease;
+        }
+        .color-dot:hover {
+            transform: scale(1.2);
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.relative{position:relative}.inset-0{inset:0px}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-6{margin-bottom:1.5rem}.mt-2{margin-top:0.5rem}.mt-3{margin-top:0.75rem}.inline-block{display:inline-block}.flex{display:flex}.hidden{display:none}.aspect-square{aspect-ratio:1 / 1}.h-3\.5{height:0.875rem}.h-full{height:100%}.h-px{height:1px}.min-h-\[36px\]{min-height:36px}.min-h-screen{min-height:100vh}.w-3\.5{width:0.875rem}.w-full{width:100%}.max-w-4xl{max-width:56rem}.max-w-\[340px\]{max-width:340px}.max-w-sm{max-width:24rem}.flex-grow{flex-grow:1}.scale-110{--tw-scale-x:1.1;--tw-scale-y:1.1;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.select-none{-webkit-user-select:none;user-select:none}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-8{gap:2rem}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-t{border-top-width:1px}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77 / var(--tw-border-opacity, 1))}.border-amber-400{--tw-border-opacity:1;border-color:rgb(251 191 36 / var(--tw-border-opacity, 1))}.border-amber-500{--tw-border-opacity:1;border-color:rgb(245 158 11 / var(--tw-border-opacity, 1))}.border-amber-600{--tw-border-opacity:1;border-color:rgb(217 119 6 / var(--tw-border-opacity, 1))}.border-stone-200{--tw-border-opacity:1;border-color:rgb(231 229 228 / var(--tw-border-opacity, 1))}.border-stone-300{--tw-border-opacity:1;border-color:rgb(214 211 209 / var(--tw-border-opacity, 1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.bg-amber-100\/70{background-color:rgb(254 243 199 / 0.7)}.bg-amber-200{--tw-bg-opacity:1;background-color:rgb(253 230 138 / var(--tw-bg-opacity, 1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-amber-600{--tw-bg-opacity:1;background-color:rgb(217 119 6 / var(--tw-bg-opacity, 1))}.bg-amber-700{--tw-bg-opacity:1;background-color:rgb(180 83 9 / var(--tw-bg-opacity, 1))}.bg-amber-800{--tw-bg-opacity:1;background-color:rgb(146 64 14 / var(--tw-bg-opacity, 1))}.bg-amber-900{--tw-bg-opacity:1;background-color:rgb(120 53 15 / var(--tw-bg-opacity, 1))}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-rose-500{--tw-bg-opacity:1;background-color:rgb(244 63 94 / var(--tw-bg-opacity, 1))}.bg-stone-100{--tw-bg-opacity:1;background-color:rgb(245 245 244 / var(--tw-bg-opacity, 1))}.bg-stone-200{--tw-bg-opacity:1;background-color:rgb(231 229 228 / var(--tw-bg-opacity, 1))}.bg-stone-900\/60{background-color:rgb(28 25 23 / 0.6)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.fill-amber-200{fill:#fde68a}.fill-emerald-500{fill:#10b981}.fill-rose-500{fill:#f43f5e}.stroke-amber-800{stroke:#92400e}.stroke-white{stroke:#fff}.stroke-\[4\]{stroke-width:4}.stroke-2{stroke-width:2}.p-1\.5{padding:0.375rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.text-center{text-align:center}.font-sans{font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"}.text-2xl{font-size:1.5rem;line-height:2rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.text-amber-100{--tw-text-opacity:1;color:rgb(254 243 199 / var(--tw-text-opacity, 1))}.text-amber-200{--tw-text-opacity:1;color:rgb(253 230 138 / var(--tw-text-opacity, 1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15 / var(--tw-text-opacity, 1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105 / var(--tw-text-opacity, 1))}.text-stone-500{--tw-text-opacity:1;color:rgb(120 113 108 / var(--tw-text-opacity, 1))}.text-stone-600{--tw-text-opacity:1;color:rgb(87 83 78 / var(--tw-text-opacity, 1))}.text-stone-700{--tw-text-opacity:1;color:rgb(68 64 60 / var(--tw-text-opacity, 1))}.text-stone-800{--tw-text-opacity:1;color:rgb(41 37 36 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.opacity-70{opacity:0.7}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.ring-2{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.ring-stone-800{--tw-ring-opacity:1;--tw-ring-color:rgb(41 37 36 / var(--tw-ring-opacity, 1))}.ring-white{--tw-ring-opacity:1;--tw-ring-color:rgb(255 255 255 / var(--tw-ring-opacity, 1))}.drop-shadow-md{--tw-drop-shadow:drop-shadow(0 4px 3px rgb(0 0 0 / 0.07)) drop-shadow(0 2px 2px rgb(0 0 0 / 0.06));filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.hover\:bg-amber-300:hover{--tw-bg-opacity:1;background-color:rgb(252 211 77 / var(--tw-bg-opacity, 1))}.hover\:bg-amber-500:hover{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.hover\:bg-amber-600:hover{--tw-bg-opacity:1;background-color:rgb(217 119 6 / var(--tw-bg-opacity, 1))}.hover\:bg-amber-700:hover{--tw-bg-opacity:1;background-color:rgb(180 83 9 / var(--tw-bg-opacity, 1))}.hover\:bg-amber-800:hover{--tw-bg-opacity:1;background-color:rgb(146 64 14 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87 / var(--tw-bg-opacity, 1))}@media (min-width: 640px){.sm\:flex-row{flex-direction:row}.sm\:text-left{text-align:left}}@media (min-width: 768px){.md\:max-w-\[400px\]{max-width:400px}.md\:flex-row{flex-direction:row}.md\:text-3xl{font-size:1.875rem;line-height:2.25rem}.md\:text-sm{font-size:0.875rem;line-height:1.25rem}.md\:text-xl{font-size:1.25rem;line-height:1.75rem}}</style>    <link rel="stylesheet" href="common.css">
+</head>
+<body class="bg-amber-50 text-stone-800 font-sans min-h-screen flex flex-col justify-between select-none">
+
+    <!-- Cabeçalho / Navegação -->
+    <header class="bg-amber-800 text-amber-100 py-4 shadow-md">
+        <div class="max-w-4xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-3">
+            <div class="text-center sm:text-left">
+                <h1 class="text-2xl md:text-3xl font-bold tracking-wide">Tsoro Yematatu</h1>
+                <p class="text-xs md:text-sm text-amber-200">Jogo Africano Tradicional (Zimbábue) • Matemática e Estratégia</p>
+            </div>
+            <!-- Seletor de Modo -->
+            <div class="flex flex-wrap justify-center gap-2">
+                <button onclick="setGameMode(&#39;1v1&#39;)" id="btn-mode-1v1" class="mode-btn bg-amber-700 hover:bg-amber-600 text-white font-semibold py-1.5 px-3 rounded-lg text-xs md:text-sm shadow transition border border-amber-500 ring-2 ring-white">
+                    👥 1x1 Local
+                </button>
+                <button onclick="setGameMode(&#39;vsAI&#39;)" id="btn-mode-ai" class="mode-btn bg-amber-900 hover:bg-amber-700 text-amber-100 font-semibold py-1.5 px-3 rounded-lg text-xs md:text-sm shadow transition border border-amber-600">
+                    🤖 Contra IA
+                </button>
+                <button onclick="startTutorial()" id="btn-mode-tutorial" class="mode-btn bg-amber-600 hover:bg-amber-500 text-white font-semibold py-1.5 px-3 rounded-lg text-xs md:text-sm shadow transition border border-amber-400">
+                    🎓 Tutorial
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="max-w-4xl mx-auto px-4 py-6 flex-grow flex flex-col md:flex-row items-center justify-center gap-8 w-full">
+
+        <!-- Secção do Tabuleiro -->
+        <div class="relative w-full max-w-[340px] md:max-w-[400px] aspect-square bg-amber-100/70 rounded-2xl p-4 shadow-inner flex flex-col items-center justify-center border-2 border-amber-300">
+            
+            <!-- SVG do Tabuleiro -->
+            <svg id="board-svg" viewBox="0 0 400 400" class="w-full h-full drop-shadow-md">
+                <!-- Linhas do tabuleiro -->
+                <g stroke="#78350f" stroke-width="6" stroke-linecap="round">
+                    <!-- Triângulo Principal -->
+                    <line x1="200" y1="50" x2="50" y2="350"></line>
+                    <line x1="200" y1="50" x2="350" y2="350"></line>
+                    <line x1="50" y1="350" x2="350" y2="350"></line>
+
+                    <!-- Linhas Internas -->
+                    <line x1="200" y1="50" x2="200" y2="350"></line> <!-- Bissetriz vertical -->
+                    <line x1="125" y1="200" x2="275" y2="200"></line> <!-- Horizontal central -->
+                    <line x1="125" y1="200" x2="350" y2="350"></line> <!-- Diagonais -->
+                    <line x1="275" y1="200" x2="50" y2="350"></line>
+                </g>
+
+                <!-- Pontos do Tabuleiro -->
+                <g id="nodes-layer"><circle cx="200" cy="50" r="20" class="board-point fill-amber-200 stroke-amber-800 stroke-[4]"></circle><circle cx="125" cy="200" r="20" class="board-point fill-amber-200 stroke-amber-800 stroke-[4]"></circle><circle cx="200" cy="200" r="20" class="board-point fill-amber-200 stroke-amber-800 stroke-[4]"></circle><circle cx="275" cy="200" r="20" class="board-point fill-amber-200 stroke-amber-800 stroke-[4]"></circle><circle cx="50" cy="350" r="20" class="board-point fill-amber-200 stroke-amber-800 stroke-[4]"></circle><circle cx="200" cy="350" r="20" class="board-point fill-amber-200 stroke-amber-800 stroke-[4]"></circle><circle cx="350" cy="350" r="20" class="board-point fill-amber-200 stroke-amber-800 stroke-[4]"></circle></g>
+
+                <!-- Peças do Jogo -->
+                <g id="pieces-layer"><circle cx="200" cy="50" r="16" class="piece fill-emerald-500 stroke-white stroke-2"></circle><circle cx="200" cy="200" r="16" class="piece fill-emerald-500 stroke-white stroke-2"></circle><circle cx="275" cy="200" r="16" class="piece fill-rose-500 stroke-white stroke-2"></circle></g>
+            </svg>
+        </div>
+
+        <!-- Painel de Controlo e Seleção de Cores -->
+        <div class="w-full max-w-sm flex flex-col gap-4">
+            
+            <!-- Caixa de Estado do Jogo -->
+            <div class="bg-white p-5 rounded-2xl shadow-md border border-stone-200 flex flex-col items-center text-center">
+                <span id="game-phase" class="text-xs font-bold tracking-wider uppercase bg-amber-100 text-amber-800 px-3 py-1 rounded-full mb-2">Fase 1: Posicionamento</span>
+                <h2 id="turn-indicator" class="text-lg md:text-xl font-bold text-stone-800 flex items-center justify-center gap-2">
+                    Vez do <span id="player-name" class="text-rose-600">Jogador 2 (Vermelho)</span>
+                </h2>
+                <p id="instruction-text" class="text-xs md:text-sm text-stone-600 mt-2 min-h-[36px] flex items-center justify-center">Clica num ponto vazio para colocar uma peça.</p>
+            </div>
+
+            <!-- Painel do Tutorial -->
+            <div id="tutorial-box" class="hidden bg-amber-100 border border-amber-300 p-4 rounded-xl text-sm text-stone-700 shadow-sm relative">
+                <div class="font-bold text-amber-900 mb-1 flex items-center gap-1">
+                    <span>💡 Tutorial Aprender a Jogar:</span>
+                </div>
+                <p id="tutorial-text" class="text-xs md:text-sm">Bem-vindo! Vamos aprender as regras passo a passo.</p>
+                <div class="mt-3 flex justify-end gap-2">
+                    <button id="tutorial-next-btn" onclick="nextTutorialStep()" class="bg-amber-700 hover:bg-amber-800 text-white px-3 py-1 rounded text-xs font-semibold">
+                        Próximo →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Informação dos Jogadores e Personalização de Cores -->
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-stone-200 flex flex-col gap-3">
+                
+                <!-- Jogador 1 -->
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span id="dot-indicator-1" class="w-3.5 h-3.5 rounded-full bg-emerald-500 inline-block" style="background-color: rgb(16, 185, 129);"></span>
+                            <span id="label-j1" class="font-bold text-xs md:text-sm text-stone-700">Jogador 1</span>
+                        </div>
+                        <span id="j1-pieces" class="text-xs text-stone-500">Peças: 1 por colocar</span>
+                    </div>
+                    <!-- Paleta de cores J1 -->
+                    <div id="palette-j1" class="flex gap-1.5 bg-stone-100 p-1.5 rounded-lg border border-stone-200"><div class="color-dot ring-2 ring-stone-800 scale-110" title="Escolher Verde" style="background-color: rgb(16, 185, 129);"></div><div class="color-dot opacity-70" title="Escolher Vermelho" style="background-color: rgb(244, 63, 94);"></div><div class="color-dot opacity-70" title="Escolher Azul" style="background-color: rgb(14, 165, 233);"></div><div class="color-dot opacity-70" title="Escolher Laranja" style="background-color: rgb(245, 158, 11);"></div><div class="color-dot opacity-70" title="Escolher Roxo" style="background-color: rgb(168, 85, 247);"></div><div class="color-dot opacity-70" title="Escolher Amarelo" style="background-color: rgb(250, 204, 21);"></div></div>
+                </div>
+
+                <div class="h-px w-full bg-stone-200"></div>
+
+                <!-- Jogador 2 / IA -->
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span id="dot-indicator-2" class="w-3.5 h-3.5 rounded-full bg-rose-500 inline-block" style="background-color: rgb(244, 63, 94);"></span>
+                            <span id="label-j2" class="font-bold text-xs md:text-sm text-stone-700">Jogador 2</span>
+                        </div>
+                        <span id="j2-pieces" class="text-xs text-stone-500">Peças: 2 por colocar</span>
+                    </div>
+                    <!-- Paleta de cores J2 -->
+                    <div id="palette-j2" class="flex gap-1.5 bg-stone-100 p-1.5 rounded-lg border border-stone-200"><div class="color-dot opacity-70" title="Escolher Verde" style="background-color: rgb(16, 185, 129);"></div><div class="color-dot ring-2 ring-stone-800 scale-110" title="Escolher Vermelho" style="background-color: rgb(244, 63, 94);"></div><div class="color-dot opacity-70" title="Escolher Azul" style="background-color: rgb(14, 165, 233);"></div><div class="color-dot opacity-70" title="Escolher Laranja" style="background-color: rgb(245, 158, 11);"></div><div class="color-dot opacity-70" title="Escolher Roxo" style="background-color: rgb(168, 85, 247);"></div><div class="color-dot opacity-70" title="Escolher Amarelo" style="background-color: rgb(250, 204, 21);"></div></div>
+                </div>
+
+            </div>
+
+            <!-- Botão de Reiniciar -->
+            <button onclick="resetGame()" class="w-full bg-amber-200 hover:bg-amber-300 text-amber-900 font-bold py-3 rounded-xl transition shadow-sm border border-amber-300 text-sm">
+                🔄 Reiniciar Partida
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Modal de Vitória -->
+    <div id="victory-modal" class="fixed inset-0 bg-stone-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center shadow-2xl border border-stone-200">
+            <div class="text-4xl mb-3">🏆</div>
+            <h3 id="modal-title" class="text-xl font-bold text-stone-800 mb-2">Vitória!</h3>
+            <p id="modal-msg" class="text-sm text-stone-600 mb-6">O Jogador venceu a partida!</p>
+            <button onclick="closeVictoryModal()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl transition shadow">
+                Jogar Novamente
+            </button>
+        </div>
+    </div>
+
+    <!-- Rodapé -->
+    <footer class="bg-stone-200 py-3 text-center text-xs text-stone-500 border-t border-stone-300">
+        Desenvolvido para Aprendizagem e Ensino de Matemática • Tsoro Yematatu
+    </footer>
+
+    <!-- Lógica do Jogo -->
+    <script>
+        // Coordenadas exatas dos 7 pontos do tabuleiro no SVG (400x400)
+        const pointCoords = [
+            { x: 200, y: 50 },  // 0: Vértice Superior
+            { x: 125, y: 200 }, // 1: Meio Esquerda
+            { x: 200, y: 200 }, // 2: Centro
+            { x: 275, y: 200 }, // 3: Meio Direita
+            { x: 50,  y: 350 }, // 4: Inferior Esquerda
+            { x: 200, y: 350 }, // 5: Inferior Centro
+            { x: 350, y: 350 }  // 6: Inferior Direita
+        ];
+
+        // Linhas de vitória (combinações de 3 pontos em linha reta)
+        const winningLines = [
+            [0, 1, 4], // Diagonal esquerda
+            [0, 2, 5], // Linha vertical centro
+            [0, 3, 6], // Diagonal direita
+            [1, 2, 3], // Linha horizontal meio
+            [4, 5, 6], // Linha horizontal base
+            [1, 5, 6], // Linha cruzada
+            [3, 5, 4]  // Linha cruzada
+        ];
+
+        // Conexões diretas de adjacência para cada ponto
+        const adjacencies = {
+            0: [1, 2, 3],
+            1: [0, 2, 4, 5],
+            2: [0, 1, 3, 5],
+            3: [0, 2, 5, 6],
+            4: [1, 5],
+            5: [0, 1, 2, 3, 4, 6],
+            6: [3, 5]
+        };
+
+        // Paleta de cores disponíveis para escolha
+        const availableColors = [
+            { id: 'green',  name: 'Verde',    fill: 'fill-emerald-500', bgHex: '#10b981', strokeHex: '#065f46', textClass: 'text-emerald-600' },
+            { id: 'red',    name: 'Vermelho', fill: 'fill-rose-500',    bgHex: '#f43f5e', strokeHex: '#9f1239', textClass: 'text-rose-600' },
+            { id: 'blue',   name: 'Azul',     fill: 'fill-sky-500',     bgHex: '#0ea5e9', strokeHex: '#075985', textClass: 'text-sky-600' },
+            { id: 'orange', name: 'Laranja',  fill: 'fill-amber-500',   bgHex: '#f59e0b', strokeHex: '#78350f', textClass: 'text-amber-600' },
+            { id: 'purple', name: 'Roxo',     fill: 'fill-purple-500',  bgHex: '#a855f7', strokeHex: '#581c87', textClass: 'text-purple-600' },
+            { id: 'yellow', name: 'Amarelo',  fill: 'fill-yellow-400',  bgHex: '#facc15', strokeHex: '#854d0e', textClass: 'text-yellow-600' }
+        ];
+
+        // Estado das Cores Escolhidas (Padrão: J1 Verde, J2 Vermelho)
+        let playerColors = {
+            1: availableColors[0],
+            2: availableColors[1]
+        };
+
+        // Estado do Jogo
+        let board = [null, null, null, null, null, null, null];
+        let currentPlayer = 1;
+        let phase = 'PLACEMENT'; // 'PLACEMENT' ou 'MOVEMENT'
+        let p1Placed = 0;
+        let p2Placed = 0;
+        let selectedPoint = null;
+        let gameMode = '1v1'; // '1v1', 'vsAI', ou 'tutorial'
+        let isTutorialMode = false;
+        let tutorialStep = 0;
+        let isGameOver = false;
+
+        // Passos do Tutorial Interativo
+        const tutorialSteps = [
+            {
+                text: "Bem-vindo ao Tsoro Yematatu! O objetivo é alinhar 3 peças da tua cor numa linha reta. Vamos começar na Fase de Posicionamento.",
+                action: "info"
+            },
+            {
+                text: "Passo 1: Clica no ponto do TOPO (Vértice superior) para colocar a tua primeira peça.",
+                allowedPoint: 0
+            },
+            {
+                text: "Excelente! O Jogador 2 colocou a peça no Centro para tentar impedir o teu avanço.",
+                botPlay: 2
+            },
+            {
+                text: "Passo 2: Agora coloca a tua segunda peça no ponto INFERIOR ESQUERDO.",
+                allowedPoint: 4
+            },
+            {
+                text: "O Jogador 2 colocou a peça dele no Meio Esquerda para bloquear a tua diagonal.",
+                botPlay: 1
+            },
+            {
+                text: "Passo 3: Coloca a tua última peça no ponto INFERIOR DIREITO.",
+                allowedPoint: 6
+            },
+            {
+                text: "O Jogador 2 posiciona a sua última peça na base central.",
+                botPlay: 5
+            },
+            {
+                text: "Ótimo! Todas as peças estão no tabuleiro. Entramos na Fase 2: Movimentação! Podes mover para casas vazias ligadas ou saltar peças.",
+                action: "info"
+            },
+            {
+                text: "Clica na tua peça do TOPO para a selecionar.",
+                allowedPoint: 0
+            },
+            {
+                text: "Agora clica no ponto vago do MEIO DIREITO para mover a tua peça e formar uma linha reta!",
+                allowedPoint: 3
+            },
+            {
+                text: "🎉 Parabéns! Completaste uma linha reta de 3 peças e venceste! Estás pronto para jogar!",
+                action: "end"
+            }
+        ];
+
+        // Inicialização
+        function initGame() {
+            board = [null, null, null, null, null, null, null];
+            currentPlayer = 1;
+            phase = 'PLACEMENT';
+            p1Placed = 0;
+            p2Placed = 0;
+            selectedPoint = null;
+            isGameOver = false;
+
+            renderPalettes();
+            updateModeUI();
+            render();
+        }
+
+        // Desenhar seletores de cores
+        function renderPalettes() {
+            const pal1 = document.getElementById('palette-j1');
+            const pal2 = document.getElementById('palette-j2');
+
+            pal1.innerHTML = '';
+            pal2.innerHTML = '';
+
+            availableColors.forEach(c => {
+                // Opção J1
+                const dot1 = document.createElement('div');
+                dot1.className = `color-dot ${playerColors[1].id === c.id ? 'ring-2 ring-stone-800 scale-110' : 'opacity-70'}`;
+                dot1.style.backgroundColor = c.bgHex;
+                dot1.title = `Escolher ${c.name}`;
+                dot1.onclick = () => selectColor(1, c);
+                pal1.appendChild(dot1);
+
+                // Opção J2
+                const dot2 = document.createElement('div');
+                dot2.className = `color-dot ${playerColors[2].id === c.id ? 'ring-2 ring-stone-800 scale-110' : 'opacity-70'}`;
+                dot2.style.backgroundColor = c.bgHex;
+                dot2.title = `Escolher ${c.name}`;
+                dot2.onclick = () => selectColor(2, c);
+                pal2.appendChild(dot2);
+            });
+
+            // Atualiza indicadores de cor
+            document.getElementById('dot-indicator-1').style.backgroundColor = playerColors[1].bgHex;
+            document.getElementById('dot-indicator-2').style.backgroundColor = playerColors[2].bgHex;
+        }
+
+        // Alterar Cor de um Jogador
+        function selectColor(player, colorObj) {
+            // Evitar que ambos tenham a mesma cor exata
+            const otherPlayer = player === 1 ? 2 : 1;
+            if (playerColors[otherPlayer].id === colorObj.id) {
+                // Troca as cores entre os dois
+                playerColors[otherPlayer] = playerColors[player];
+            }
+            playerColors[player] = colorObj;
+            renderPalettes();
+            render();
+        }
+
+        // Alterar Modo de Jogo
+        function setGameMode(mode) {
+            gameMode = mode;
+            isTutorialMode = false;
+            document.getElementById('tutorial-box').classList.add('hidden');
+            initGame();
+        }
+
+        function updateModeUI() {
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.remove('ring-2', 'ring-white', 'scale-105');
+            });
+
+            if (gameMode === '1v1') {
+                document.getElementById('btn-mode-1v1').classList.add('ring-2', 'ring-white');
+                document.getElementById('label-j2').innerText = "Jogador 2";
+            } else if (gameMode === 'vsAI') {
+                document.getElementById('btn-mode-ai').classList.add('ring-2', 'ring-white');
+                document.getElementById('label-j2').innerText = "Computador";
+            } else if (isTutorialMode) {
+                document.getElementById('btn-mode-tutorial').classList.add('ring-2', 'ring-white');
+                document.getElementById('label-j2').innerText = "Oponente (Tutorial)";
+            }
+        }
+
+        // Renderização da Interface do Tabuleiro
+        function render() {
+            const phaseElem = document.getElementById('game-phase');
+            const instrElem = document.getElementById('instruction-text');
+            const playerElem = document.getElementById('player-name');
+
+            // Nome e Cor do Jogador do Turno
+            const activeColor = playerColors[currentPlayer];
+            if (gameMode === 'vsAI' && currentPlayer === 2) {
+                playerElem.innerText = `Computador (${activeColor.name})`;
+            } else {
+                playerElem.innerText = `Jogador ${currentPlayer} (${activeColor.name})`;
+            }
+            playerElem.className = activeColor.textClass;
+
+            // Fases e Instruções
+            if (phase === 'PLACEMENT') {
+                phaseElem.innerText = "Fase 1: Posicionamento";
+                instrElem.innerText = "Clica num ponto vazio para colocar uma peça.";
+            } else {
+                phaseElem.innerText = "Fase 2: Movimentação";
+                if (selectedPoint !== null) {
+                    instrElem.innerText = "Clica num ponto para onde desejas mover a peça.";
+                } else {
+                    instrElem.innerText = "Clica numa das tuas peças para a selecionar e mover.";
+                }
+            }
+
+            // Contador de Peças
+            document.getElementById('j1-pieces').innerText = `Peças: ${3 - p1Placed} por colocar`;
+            document.getElementById('j2-pieces').innerText = `Peças: ${3 - p2Placed} por colocar`;
+
+            // Desenhar Pontos do Tabuleiro (Sem dicas virtuais de destino)
+            const nodesLayer = document.getElementById('nodes-layer');
+            nodesLayer.innerHTML = '';
+
+            pointCoords.forEach((coords, idx) => {
+                const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                circle.setAttribute("cx", coords.x);
+                circle.setAttribute("cy", coords.y);
+                circle.setAttribute("r", "20");
+
+                let nodeClass = "board-point fill-amber-200 stroke-amber-800 stroke-[4]";
+
+                if (selectedPoint === idx) {
+                    nodeClass = "board-point fill-amber-300 stroke-amber-600 stroke-[6]";
+                }
+
+                circle.setAttribute("class", nodeClass);
+                circle.onclick = () => handlePointClick(idx);
+                nodesLayer.appendChild(circle);
+            });
+
+            // Desenhar Peças do Tabuleiro
+            const piecesLayer = document.getElementById('pieces-layer');
+            piecesLayer.innerHTML = '';
+
+            board.forEach((val, idx) => {
+                if (val !== null) {
+                    const coords = pointCoords[idx];
+                    const piece = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                    piece.setAttribute("cx", coords.x);
+                    piece.setAttribute("cy", coords.y);
+                    piece.setAttribute("r", "16");
+
+                    const pColor = playerColors[val];
+                    let pieceClass = `piece ${pColor.fill} stroke-white`;
+                    
+                    if (selectedPoint === idx) {
+                        pieceClass += " stroke-[4] scale-110";
+                    } else {
+                        pieceClass += " stroke-2";
+                    }
+
+                    piece.setAttribute("class", pieceClass);
+                    piece.onclick = (e) => {
+                        e.stopPropagation();
+                        handlePointClick(idx);
+                    };
+                    piecesLayer.appendChild(piece);
+                }
+            });
+        }
+
+        // Gestão de Cliques nos Pontos/Peças
+        function handlePointClick(index) {
+            if (isGameOver) return;
+            if (gameMode === 'vsAI' && currentPlayer === 2) return; // Espera pela IA
+
+            if (isTutorialMode && !isStepAllowed(index)) {
+                return;
+            }
+
+            if (phase === 'PLACEMENT') {
+                if (board[index] === null) {
+                    board[index] = currentPlayer;
+                    if (currentPlayer === 1) p1Placed++;
+                    else p2Placed++;
+
+                    if (checkWin(currentPlayer)) {
+                        endGame(currentPlayer);
+                        return;
+                    }
+
+                    if (p1Placed === 3 && p2Placed === 3) {
+                        phase = 'MOVEMENT';
+                    }
+
+                    switchTurn();
+                }
+            } else if (phase === 'MOVEMENT') {
+                if (selectedPoint === null) {
+                    // Seleciona peça do jogador ativo
+                    if (board[index] === currentPlayer) {
+                        selectedPoint = index;
+                    }
+                } else {
+                    // Clicar na mesma peça desativa a seleção
+                    if (selectedPoint === index) {
+                        selectedPoint = null;
+                    } 
+                    // Mudar de seleção para outra peça própria
+                    else if (board[index] === currentPlayer) {
+                        selectedPoint = index;
+                    }
+                    // Mover para casa vazia (se movimento for válido)
+                    else if (board[index] === null) {
+                        if (isValidMove(selectedPoint, index)) {
+                            board[index] = currentPlayer;
+                            board[selectedPoint] = null;
+                            selectedPoint = null;
+
+                            if (checkWin(currentPlayer)) {
+                                endGame(currentPlayer);
+                                return;
+                            }
+
+                            switchTurn();
+                        } else {
+                            // Se o movimento não for válido, desseleciona a peça
+                            selectedPoint = null;
+                        }
+                    }
+                }
+            }
+
+            render();
+
+            if (isTutorialMode) {
+                advanceTutorialOnAction();
+            } else if (gameMode === 'vsAI' && currentPlayer === 2 && !isGameOver) {
+                setTimeout(playAITurn, 600);
+            }
+        }
+
+        // Validação de Movimento (Adjacente ou Salto)
+        function isValidMove(from, to) {
+            // Movimento direto para casa adjacente
+            if (adjacencies[from].includes(to)) {
+                return true;
+            }
+            
+            // Regra de Salto: Saltando por cima de outra peça alinhada
+            for (let line of winningLines) {
+                if (line.includes(from) && line.includes(to)) {
+                    let middle = line.find(p => p !== from && p !== to);
+                    if (board[middle] !== null && board[to] === null) {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        // Troca de Turno
+        function switchTurn() {
+            currentPlayer = currentPlayer === 1 ? 2 : 1;
+        }
+
+        // Inteligência Artificial (IA)
+        function playAITurn() {
+            if (isGameOver || currentPlayer !== 2) return;
+
+            if (phase === 'PLACEMENT') {
+                let move = getBestPlacementMove();
+                if (move !== null) {
+                    board[move] = 2;
+                    p2Placed++;
+                }
+            } else if (phase === 'MOVEMENT') {
+                let move = getBestMovementMove();
+                if (move !== null) {
+                    board[move.to] = 2;
+                    board[move.from] = null;
+                }
+            }
+
+            if (checkWin(2)) {
+                render();
+                endGame(2);
+                return;
+            }
+
+            if (p1Placed === 3 && p2Placed === 3) {
+                phase = 'MOVEMENT';
+            }
+
+            switchTurn();
+            render();
+        }
+
+        // Escolha de posicionamento da IA
+        function getBestPlacementMove() {
+            // 1. Verificar se a IA pode vencer já
+            for (let i = 0; i < 7; i++) {
+                if (board[i] === null) {
+                    board[i] = 2;
+                    if (checkWin(2)) { board[i] = null; return i; }
+                    board[i] = null;
+                }
+            }
+            // 2. Bloquear vitória iminente do Jogador 1
+            for (let i = 0; i < 7; i++) {
+                if (board[i] === null) {
+                    board[i] = 1;
+                    if (checkWin(1)) { board[i] = null; return i; }
+                    board[i] = null;
+                }
+            }
+            // 3. Preferência de posições
+            const priorities = [2, 0, 5, 1, 3, 4, 6];
+            for (let p of priorities) {
+                if (board[p] === null) return p;
+            }
+            return null;
+        }
+
+        // Escolha de movimento da IA
+        function getBestMovementMove() {
+            let possibleMoves = [];
+
+            for (let from = 0; from < 7; from++) {
+                if (board[from] === 2) {
+                    for (let to = 0; to < 7; to++) {
+                        if (board[to] === null && isValidMove(from, to)) {
+                            // Testar vitória imediata
+                            board[to] = 2;
+                            board[from] = null;
+                            let win = checkWin(2);
+                            board[from] = 2;
+                            board[to] = null;
+
+                            if (win) return { from, to };
+
+                            possibleMoves.push({ from, to });
+                        }
+                    }
+                }
+            }
+
+            // Bloquear Jogador 1
+            for (let move of possibleMoves) {
+                board[move.to] = 1;
+                let block = checkWin(1);
+                board[move.to] = null;
+                if (block) return move;
+            }
+
+            if (possibleMoves.length > 0) {
+                return possibleMoves[Math.floor(Math.random() * possibleMoves.length)];
+            }
+
+            return null;
+        }
+
+        // Verificação de Vitória
+        function checkWin(player) {
+            return winningLines.some(line => {
+                return line.every(idx => board[idx] === player);
+            });
+        }
+
+        // Modal de Fim de Jogo
+        function endGame(winner) {
+            isGameOver = true;
+            const modal = document.getElementById('victory-modal');
+            const title = document.getElementById('modal-title');
+            const msg = document.getElementById('modal-msg');
+
+            const winnerColor = playerColors[winner];
+            let winnerName = `Jogador ${winner} (${winnerColor.name})`;
+            if (gameMode === 'vsAI' && winner === 2) winnerName = `Computador (${winnerColor.name})`;
+
+            title.innerText = `🎉 Vitória do ${winnerName}!`;
+            msg.innerText = `Parabéns! Foram alinhadas 3 peças em linha reta com sucesso!`;
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeVictoryModal() {
+            document.getElementById('victory-modal').classList.add('hidden');
+            resetGame();
+        }
+
+        // Reiniciar Jogo
+        function resetGame() {
+            if (isTutorialMode) {
+                setGameMode('1v1');
+            } else {
+                initGame();
+            }
+        }
+
+        // ================= TUTORIAL INTERATIVO =================
+
+        function startTutorial() {
+            gameMode = 'tutorial';
+            isTutorialMode = true;
+            tutorialStep = 0;
+            updateModeUI();
+            initGame();
+            document.getElementById('tutorial-box').classList.remove('hidden');
+            runTutorialStep();
+        }
+
+        function runTutorialStep() {
+            const step = tutorialSteps[tutorialStep];
+            document.getElementById('tutorial-text').innerText = step.text;
+
+            const nextBtn = document.getElementById('tutorial-next-btn');
+            if (step.action === "info" || step.action === "end") {
+                nextBtn.classList.remove('hidden');
+            } else {
+                nextBtn.classList.add('hidden');
+            }
+
+            if (step.botPlay !== undefined) {
+                setTimeout(() => {
+                    board[step.botPlay] = 2;
+                    p2Placed++;
+                    switchTurn();
+                    render();
+                    advanceTutorialOnAction();
+                }, 700);
+            }
+        }
+
+        function nextTutorialStep() {
+            tutorialStep++;
+            if (tutorialStep < tutorialSteps.length) {
+                runTutorialStep();
+            } else {
+                setGameMode('1v1');
+            }
+        }
+
+        function isStepAllowed(index) {
+            const step = tutorialSteps[tutorialStep];
+            if (!step || step.allowedPoint === undefined) return true;
+            return index === step.allowedPoint;
+        }
+
+        function advanceTutorialOnAction() {
+            const step = tutorialSteps[tutorialStep];
+            if (step && step.allowedPoint !== undefined) {
+                tutorialStep++;
+                runTutorialStep();
+            }
+        }
+
+        // Iniciar
+        window.onload = () => {
+            initGame();
+        };
+    </script>
+
+    <script src="common.js"></script>
+</body></html>

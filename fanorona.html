@@ -1,0 +1,996 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fanorona - Jogo Tradicional de Madagascar</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Outfit:wght@400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: radial-gradient(circle, #2b1704 0%, #130a02 100%);
+            color: #f3e5dc;
+        }
+
+        .title-font {
+            font-family: 'Cinzel', serif;
+        }
+
+        /* Padrão geométrico inspirado nos tecidos malgaches */
+        .malagasy-pattern {
+            background-color: #1a0c03;
+            background-image: radial-gradient(#d97706 1px, transparent 1px), radial-gradient(#9a3412 1px, #1a0c03 1px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+        }
+
+        .board-container {
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8), inset 0 0 15px rgba(0,0,0,0.5);
+        }
+
+        .intersection-point {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+        }
+
+        .point-dot {
+            width: 7px;
+            height: 7px;
+            background-color: #f59e0b;
+            border-radius: 50%;
+            box-shadow: 0 0 5px #f59e0b;
+        }
+
+        .piece {
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+        }
+
+        .piece:hover {
+            transform: translate(-50%, -50%) scale(1.2) !important;
+        }
+
+        .piece-white {
+            background: radial-gradient(circle at 35% 35%, #ffffff, #e2e8f0 60%, #94a3b8 100%);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.5), inset 0 -2px 4px rgba(0,0,0,0.2);
+            border: 2px solid #cbd5e1;
+        }
+
+        .piece-black {
+            background: radial-gradient(circle at 35% 35%, #4b5563, #1f2937 60%, #030712 100%);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.8), inset 0 -2px 4px rgba(255,255,255,0.15);
+            border: 2px solid #6b7280;
+        }
+
+        .selected {
+            transform: translate(-50%, -50%) scale(1.3) !important;
+            box-shadow: 0 0 20px #f59e0b, 0 0 10px #f59e0b !important;
+            animation: pulse-ring 1.5s infinite;
+        }
+
+        @keyframes pulse-ring {
+            0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
+            70% { box-shadow: 0 0 0 12px rgba(245, 158, 11, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+        }
+
+        .valid-move-target {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            width: 20px;
+            height: 20px;
+            background-color: rgba(34, 197, 94, 0.85);
+            border-radius: 50%;
+            box-shadow: 0 0 12px #22c55e;
+            animation: bounce 0.9s infinite alternate;
+            z-index: 20;
+            cursor: pointer;
+        }
+
+        @keyframes bounce {
+            from { transform: translate(-50%, -50%) scale(0.85); opacity: 0.7; }
+            to { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.left-0{left:0px}.top-0{top:0px}.z-50{z-index:50}.my-1{margin-top:0.25rem;margin-bottom:0.25rem}.my-2{margin-top:0.5rem;margin-bottom:0.5rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.ml-1{margin-left:0.25rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.flex{display:flex}.hidden{display:none}.h-5{height:1.25rem}.h-7{height:1.75rem}.h-8{height:2rem}.h-\[140px\]{height:140px}.h-full{height:100%}.h-6{height:1.5rem}.max-h-\[85vh\]{max-height:85vh}.min-h-\[48px\]{min-height:48px}.min-h-screen{min-height:100vh}.w-7{width:1.75rem}.w-8{width:2rem}.w-\[280px\]{width:280px}.w-full{width:100%}.w-6{width:1.5rem}.min-w-\[130px\]{min-width:130px}.min-w-\[180px\]{min-width:180px}.max-w-4xl{max-width:56rem}.max-w-full{max-width:100%}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}@keyframes bounce{0%, 100%{transform:translateY(-25%);animation-timing-function:cubic-bezier(0.8,0,1,1)}50%{transform:none;animation-timing-function:cubic-bezier(0,0,0.2,1)}}.animate-bounce{animation:bounce 1s infinite}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.list-disc{list-style-type:disc}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-4{border-width:4px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-amber-400{--tw-border-opacity:1;border-color:rgb(251 191 36 / var(--tw-border-opacity, 1))}.border-amber-400\/50{border-color:rgb(251 191 36 / 0.5)}.border-amber-500{--tw-border-opacity:1;border-color:rgb(245 158 11 / var(--tw-border-opacity, 1))}.border-amber-500\/30{border-color:rgb(245 158 11 / 0.3)}.border-amber-500\/40{border-color:rgb(245 158 11 / 0.4)}.border-amber-600{--tw-border-opacity:1;border-color:rgb(217 119 6 / var(--tw-border-opacity, 1))}.border-amber-600\/40{border-color:rgb(217 119 6 / 0.4)}.border-amber-600\/50{border-color:rgb(217 119 6 / 0.5)}.border-amber-700{--tw-border-opacity:1;border-color:rgb(180 83 9 / var(--tw-border-opacity, 1))}.border-amber-700\/50{border-color:rgb(180 83 9 / 0.5)}.border-amber-700\/60{border-color:rgb(180 83 9 / 0.6)}.border-amber-700\/80{border-color:rgb(180 83 9 / 0.8)}.border-orange-500\/40{border-color:rgb(249 115 22 / 0.4)}.bg-amber-600{--tw-bg-opacity:1;background-color:rgb(217 119 6 / var(--tw-bg-opacity, 1))}.bg-amber-800\/60{background-color:rgb(146 64 14 / 0.6)}.bg-amber-900{--tw-bg-opacity:1;background-color:rgb(120 53 15 / var(--tw-bg-opacity, 1))}.bg-amber-900\/40{background-color:rgb(120 53 15 / 0.4)}.bg-amber-900\/90{background-color:rgb(120 53 15 / 0.9)}.bg-amber-950{--tw-bg-opacity:1;background-color:rgb(69 26 3 / var(--tw-bg-opacity, 1))}.bg-amber-950\/60{background-color:rgb(69 26 3 / 0.6)}.bg-amber-950\/80{background-color:rgb(69 26 3 / 0.8)}.bg-black\/80{background-color:rgb(0 0 0 / 0.8)}.bg-black\/85{background-color:rgb(0 0 0 / 0.85)}.bg-orange-800\/60{background-color:rgb(154 52 18 / 0.6)}.bg-red-600{--tw-bg-opacity:1;background-color:rgb(220 38 38 / var(--tw-bg-opacity, 1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.bg-gradient-to-b{background-image:linear-gradient(to bottom, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-amber-400{--tw-gradient-from:#fbbf24 var(--tw-gradient-from-position);--tw-gradient-to:rgb(251 191 36 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-amber-500{--tw-gradient-from:#f59e0b var(--tw-gradient-from-position);--tw-gradient-to:rgb(245 158 11 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-amber-600{--tw-gradient-from:#d97706 var(--tw-gradient-from-position);--tw-gradient-to:rgb(217 119 6 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-amber-800{--tw-gradient-from:#92400e var(--tw-gradient-from-position);--tw-gradient-to:rgb(146 64 14 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-amber-900{--tw-gradient-from:#78350f var(--tw-gradient-from-position);--tw-gradient-to:rgb(120 53 15 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-orange-500{--tw-gradient-to:rgb(249 115 22 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #f97316 var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-amber-200{--tw-gradient-to:#fde68a var(--tw-gradient-to-position)}.to-amber-600{--tw-gradient-to:#d97706 var(--tw-gradient-to-position)}.to-amber-700{--tw-gradient-to:#b45309 var(--tw-gradient-to-position)}.to-amber-900{--tw-gradient-to:#78350f var(--tw-gradient-to-position)}.to-amber-950{--tw-gradient-to:#451a03 var(--tw-gradient-to-position)}.to-orange-500{--tw-gradient-to:#f97316 var(--tw-gradient-to-position)}.to-orange-600{--tw-gradient-to:#ea580c var(--tw-gradient-to-position)}.bg-clip-text{-webkit-background-clip:text;background-clip:text}.p-1\.5{padding:0.375rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.p-8{padding:2rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.pb-2{padding-bottom:0.5rem}.pb-3{padding-bottom:0.75rem}.pl-5{padding-left:1.25rem}.pt-3{padding-top:0.75rem}.text-center{text-align:center}.text-right{text-align:right}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-5xl{font-size:3rem;line-height:1}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-normal{font-weight:400}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.text-amber-100{--tw-text-opacity:1;color:rgb(254 243 199 / var(--tw-text-opacity, 1))}.text-amber-100\/80{color:rgb(254 243 199 / 0.8)}.text-amber-100\/90{color:rgb(254 243 199 / 0.9)}.text-amber-200{--tw-text-opacity:1;color:rgb(253 230 138 / var(--tw-text-opacity, 1))}.text-amber-200\/50{color:rgb(253 230 138 / 0.5)}.text-amber-200\/60{color:rgb(253 230 138 / 0.6)}.text-amber-200\/80{color:rgb(253 230 138 / 0.8)}.text-amber-200\/90{color:rgb(253 230 138 / 0.9)}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-amber-950{--tw-text-opacity:1;color:rgb(69 26 3 / var(--tw-text-opacity, 1))}.text-gray-300{--tw-text-opacity:1;color:rgb(209 213 219 / var(--tw-text-opacity, 1))}.text-gray-400{--tw-text-opacity:1;color:rgb(156 163 175 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-transparent{color:transparent}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.hover\:bg-amber-700\/80:hover{background-color:rgb(180 83 9 / 0.8)}.hover\:bg-amber-800:hover{--tw-bg-opacity:1;background-color:rgb(146 64 14 / var(--tw-bg-opacity, 1))}.hover\:bg-amber-900\/80:hover{background-color:rgb(120 53 15 / 0.8)}.hover\:bg-orange-700\/80:hover{background-color:rgb(194 65 12 / 0.8)}.hover\:bg-red-500:hover{--tw-bg-opacity:1;background-color:rgb(239 68 68 / var(--tw-bg-opacity, 1))}.hover\:from-amber-400:hover{--tw-gradient-from:#fbbf24 var(--tw-gradient-from-position);--tw-gradient-to:rgb(251 191 36 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:from-amber-500:hover{--tw-gradient-from:#f59e0b var(--tw-gradient-from-position);--tw-gradient-to:rgb(245 158 11 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:from-amber-700:hover{--tw-gradient-from:#b45309 var(--tw-gradient-from-position);--tw-gradient-to:rgb(180 83 9 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:to-amber-600:hover{--tw-gradient-to:#d97706 var(--tw-gradient-to-position)}.hover\:to-amber-800:hover{--tw-gradient-to:#92400e var(--tw-gradient-to-position)}.hover\:to-orange-400:hover{--tw-gradient-to:#fb923c var(--tw-gradient-to-position)}.hover\:to-orange-500:hover{--tw-gradient-to:#f97316 var(--tw-gradient-to-position)}.hover\:text-amber-200:hover{--tw-text-opacity:1;color:rgb(253 230 138 / var(--tw-text-opacity, 1))}@media (min-width: 640px){.sm\:h-\[230px\]{height:230px}.sm\:h-8{height:2rem}.sm\:w-\[460px\]{width:460px}.sm\:w-8{width:2rem}}@media (min-width: 768px){.md\:h-\[300px\]{height:300px}.md\:h-10{height:2.5rem}.md\:w-\[600px\]{width:600px}.md\:w-10{width:2.5rem}.md\:p-3{padding:0.75rem}.md\:p-5{padding:1.25rem}.md\:p-6{padding:1.5rem}.md\:text-3xl{font-size:1.875rem;line-height:2.25rem}.md\:text-4xl{font-size:2.25rem;line-height:2.5rem}.md\:text-lg{font-size:1.125rem;line-height:1.75rem}.md\:text-xs{font-size:0.75rem;line-height:1rem}}</style>    <link rel="stylesheet" href="common.css">
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between p-2 md:p-5 malagasy-pattern select-none">
+
+    <!-- Cabeçalho Principal -->
+    <header class="text-center my-1 max-w-4xl w-full">
+        <div class="flex items-center justify-center gap-3">
+            <span class="text-2xl md:text-3xl">🇲🇬</span>
+            <h1 class="title-font text-2xl md:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-orange-500 to-amber-200 tracking-wider">
+                FANORONA
+            </h1>
+            <span class="text-2xl md:text-3xl">🇲🇬</span>
+        </div>
+        <p class="text-amber-200/80 text-[11px] md:text-xs mt-0.5 font-medium tracking-widest uppercase">
+            Estratégia Ancestral de Madagascar
+        </p>
+    </header>
+
+    <!-- Painel de Status do Jogo -->
+    <main class="w-full max-w-4xl flex flex-col items-center gap-3">
+        <div class="w-full flex flex-wrap items-center justify-between bg-amber-950/80 backdrop-blur-md border border-amber-600/40 rounded-2xl p-2.5 md:p-3 shadow-2xl gap-3">
+            
+            <!-- Jogador 1 (Brancas) -->
+            <div id="player1-card" class="flex items-center gap-2.5 bg-amber-900/40 p-2 rounded-xl border border-amber-500/30 min-w-[130px]">
+                <div class="w-7 h-7 rounded-full piece-white flex items-center justify-center text-slate-800 font-bold text-xs shadow-md">
+                    W
+                </div>
+                <div>
+                    <div class="text-[10px] text-amber-300 font-semibold uppercase">Clã Sol (Branco)</div>
+                    <div class="flex items-center gap-1 font-bold text-base text-white">
+                        <i class="fa-solid fa-sun text-amber-400 text-xs"></i>
+                        <span id="white-count">22</span> <span class="text-[10px] font-normal text-amber-200/60">peças</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Centro: Status de Turno e Ações -->
+            <div class="flex flex-col items-center text-center flex-1 min-w-[180px]">
+                <div id="turn-badge" class="px-3.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest bg-amber-100 text-amber-950 shadow-md">Vez do Clã Sol (Branco)</div>
+                <div id="game-message" class="text-xs text-amber-100/90 mt-1 font-medium h-5">Selecione uma peça para jogar.</div>
+                <button id="end-turn-btn" class="hidden mt-1 px-3 py-1 bg-red-600 hover:bg-red-500 text-white font-bold text-[11px] rounded-lg shadow-md transition-all animate-bounce">
+                    Finalizar Capturas <i class="fa-solid fa-flag-checkered ml-1"></i>
+                </button>
+            </div>
+
+            <!-- Jogador 2 (Pretas) -->
+            <div id="player2-card" class="flex items-center gap-2.5 bg-amber-900/40 p-2 rounded-xl border border-amber-500/30 min-w-[130px]">
+                <div>
+                    <div class="text-[10px] text-gray-300 font-semibold uppercase text-right">Clã Sombra (Preto)</div>
+                    <div class="flex items-center justify-end gap-1 font-bold text-base text-white">
+                        <span id="black-count">22</span> <span class="text-[10px] font-normal text-amber-200/60">peças</span>
+                        <i class="fa-solid fa-moon text-gray-400 text-xs"></i>
+                    </div>
+                </div>
+                <div class="w-8 h-8 rounded-full piece-black flex items-center justify-center text-white font-bold text-xs shadow-md">
+                    B
+                </div>
+            </div>
+        </div>
+
+        <!-- Área do Tabuleiro Otimizada (Tamanho reduzido) -->
+        <div class="relative w-full flex justify-center items-center my-1">
+            <div class="board-container relative bg-amber-900/90 rounded-2xl p-4 md:p-6 border-4 border-amber-700/80 max-w-full overflow-x-auto">
+                <!-- Canvas para o Tabuleiro e Interseções -->
+                <div id="board-canvas" class="relative w-[280px] h-[140px] sm:w-[460px] sm:h-[230px] md:w-[600px] md:h-[300px]">
+                    <!-- Canvas SVG para as linhas -->
+                    <svg id="board-svg" class="absolute top-0 left-0 w-full h-full pointer-events-none" style="z-index: 1;"><line x1="0%" y1="0%" x2="12.5%" y2="0%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="0%" y1="0%" x2="0%" y2="25%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="0%" y1="0%" x2="12.5%" y2="25%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="12.5%" y1="0%" x2="25%" y2="0%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="12.5%" y1="0%" x2="12.5%" y2="25%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="25%" y1="0%" x2="37.5%" y2="0%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="25%" y1="0%" x2="25%" y2="25%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="25%" y1="0%" x2="37.5%" y2="25%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="25%" y1="0%" x2="12.5%" y2="25%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="37.5%" y1="0%" x2="50%" y2="0%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="37.5%" y1="0%" x2="37.5%" y2="25%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="50%" y1="0%" x2="62.5%" y2="0%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="50%" y1="0%" x2="50%" y2="25%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="50%" y1="0%" x2="62.5%" y2="25%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="50%" y1="0%" x2="37.5%" y2="25%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="62.5%" y1="0%" x2="75%" y2="0%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="62.5%" y1="0%" x2="62.5%" y2="25%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="75%" y1="0%" x2="87.5%" y2="0%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="75%" y1="0%" x2="75%" y2="25%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="75%" y1="0%" x2="87.5%" y2="25%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="75%" y1="0%" x2="62.5%" y2="25%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="87.5%" y1="0%" x2="100%" y2="0%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="87.5%" y1="0%" x2="87.5%" y2="25%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="100%" y1="0%" x2="100%" y2="25%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="100%" y1="0%" x2="87.5%" y2="25%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="0%" y1="25%" x2="12.5%" y2="25%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="0%" y1="25%" x2="0%" y2="50%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="12.5%" y1="25%" x2="25%" y2="25%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="12.5%" y1="25%" x2="12.5%" y2="50%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="12.5%" y1="25%" x2="25%" y2="50%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="12.5%" y1="25%" x2="0%" y2="50%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="25%" y1="25%" x2="37.5%" y2="25%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="25%" y1="25%" x2="25%" y2="50%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="37.5%" y1="25%" x2="50%" y2="25%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="37.5%" y1="25%" x2="37.5%" y2="50%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="37.5%" y1="25%" x2="50%" y2="50%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="37.5%" y1="25%" x2="25%" y2="50%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="50%" y1="25%" x2="62.5%" y2="25%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="50%" y1="25%" x2="50%" y2="50%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="62.5%" y1="25%" x2="75%" y2="25%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="62.5%" y1="25%" x2="62.5%" y2="50%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="62.5%" y1="25%" x2="75%" y2="50%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="62.5%" y1="25%" x2="50%" y2="50%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="75%" y1="25%" x2="87.5%" y2="25%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="75%" y1="25%" x2="75%" y2="50%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="87.5%" y1="25%" x2="100%" y2="25%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="87.5%" y1="25%" x2="87.5%" y2="50%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="87.5%" y1="25%" x2="100%" y2="50%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="87.5%" y1="25%" x2="75%" y2="50%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="100%" y1="25%" x2="100%" y2="50%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="0%" y1="50%" x2="12.5%" y2="50%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="0%" y1="50%" x2="0%" y2="75%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="0%" y1="50%" x2="12.5%" y2="75%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="12.5%" y1="50%" x2="25%" y2="50%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="12.5%" y1="50%" x2="12.5%" y2="75%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="25%" y1="50%" x2="37.5%" y2="50%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="25%" y1="50%" x2="25%" y2="75%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="25%" y1="50%" x2="37.5%" y2="75%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="25%" y1="50%" x2="12.5%" y2="75%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="37.5%" y1="50%" x2="50%" y2="50%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="37.5%" y1="50%" x2="37.5%" y2="75%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="50%" y1="50%" x2="62.5%" y2="50%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="50%" y1="50%" x2="50%" y2="75%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="50%" y1="50%" x2="62.5%" y2="75%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="50%" y1="50%" x2="37.5%" y2="75%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="62.5%" y1="50%" x2="75%" y2="50%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="62.5%" y1="50%" x2="62.5%" y2="75%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="75%" y1="50%" x2="87.5%" y2="50%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="75%" y1="50%" x2="75%" y2="75%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="75%" y1="50%" x2="87.5%" y2="75%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="75%" y1="50%" x2="62.5%" y2="75%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="87.5%" y1="50%" x2="100%" y2="50%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="87.5%" y1="50%" x2="87.5%" y2="75%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="100%" y1="50%" x2="100%" y2="75%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="100%" y1="50%" x2="87.5%" y2="75%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="0%" y1="75%" x2="12.5%" y2="75%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="0%" y1="75%" x2="0%" y2="100%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="12.5%" y1="75%" x2="25%" y2="75%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="12.5%" y1="75%" x2="12.5%" y2="100%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="12.5%" y1="75%" x2="25%" y2="100%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="12.5%" y1="75%" x2="0%" y2="100%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="25%" y1="75%" x2="37.5%" y2="75%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="25%" y1="75%" x2="25%" y2="100%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="37.5%" y1="75%" x2="50%" y2="75%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="37.5%" y1="75%" x2="37.5%" y2="100%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="37.5%" y1="75%" x2="50%" y2="100%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="37.5%" y1="75%" x2="25%" y2="100%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="50%" y1="75%" x2="62.5%" y2="75%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="50%" y1="75%" x2="50%" y2="100%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="62.5%" y1="75%" x2="75%" y2="75%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="62.5%" y1="75%" x2="62.5%" y2="100%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="62.5%" y1="75%" x2="75%" y2="100%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="62.5%" y1="75%" x2="50%" y2="100%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="75%" y1="75%" x2="87.5%" y2="75%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="75%" y1="75%" x2="75%" y2="100%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="87.5%" y1="75%" x2="100%" y2="75%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="87.5%" y1="75%" x2="87.5%" y2="100%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="87.5%" y1="75%" x2="100%" y2="100%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="87.5%" y1="75%" x2="75%" y2="100%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="100%" y1="75%" x2="100%" y2="100%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="0%" y1="100%" x2="12.5%" y2="100%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="12.5%" y1="100%" x2="25%" y2="100%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="25%" y1="100%" x2="37.5%" y2="100%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="37.5%" y1="100%" x2="50%" y2="100%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="50%" y1="100%" x2="62.5%" y2="100%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="62.5%" y1="100%" x2="75%" y2="100%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="75%" y1="100%" x2="87.5%" y2="100%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line><line x1="87.5%" y1="100%" x2="100%" y2="100%" stroke="#f59e0b" stroke-width="2.5" opacity="0.65"></line></svg>
+
+                    <!-- Vértices e Peças renderizados por JS -->
+                    <div id="board-points" class="absolute top-0 left-0 w-full h-full" style="z-index: 2;"><div class="intersection-point point-dot" style="left: 0%; top: 0%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-black" style="left: 0%; top: 0%;"></div><div class="intersection-point point-dot" style="left: 12.5%; top: 0%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-black" style="left: 12.5%; top: 0%;"></div><div class="intersection-point point-dot" style="left: 25%; top: 0%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-black" style="left: 25%; top: 0%;"></div><div class="intersection-point point-dot" style="left: 37.5%; top: 0%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-black" style="left: 37.5%; top: 0%;"></div><div class="intersection-point point-dot" style="left: 50%; top: 0%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-black" style="left: 50%; top: 0%;"></div><div class="intersection-point point-dot" style="left: 62.5%; top: 0%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-black" style="left: 62.5%; top: 0%;"></div><div class="intersection-point point-dot" style="left: 75%; top: 0%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-black" style="left: 75%; top: 0%;"></div><div class="intersection-point point-dot" style="left: 87.5%; top: 0%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-black" style="left: 87.5%; top: 0%;"></div><div class="intersection-point point-dot" style="left: 100%; top: 0%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-black" style="left: 100%; top: 0%;"></div><div class="intersection-point point-dot" style="left: 0%; top: 25%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-black" style="left: 0%; top: 25%;"></div><div class="intersection-point point-dot" style="left: 12.5%; top: 25%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-black" style="left: 12.5%; top: 25%;"></div><div class="intersection-point point-dot" style="left: 25%; top: 25%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-black" style="left: 25%; top: 25%;"></div><div class="intersection-point point-dot" style="left: 37.5%; top: 25%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-black" style="left: 37.5%; top: 25%;"></div><div class="intersection-point point-dot" style="left: 50%; top: 25%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-black" style="left: 50%; top: 25%;"></div><div class="intersection-point point-dot" style="left: 62.5%; top: 25%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-black" style="left: 62.5%; top: 25%;"></div><div class="intersection-point point-dot" style="left: 75%; top: 25%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-black" style="left: 75%; top: 25%;"></div><div class="intersection-point point-dot" style="left: 87.5%; top: 25%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-black" style="left: 87.5%; top: 25%;"></div><div class="intersection-point point-dot" style="left: 100%; top: 25%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-black" style="left: 100%; top: 25%;"></div><div class="intersection-point point-dot" style="left: 0%; top: 50%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-black" style="left: 0%; top: 50%;"></div><div class="intersection-point point-dot" style="left: 12.5%; top: 50%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-white" style="left: 12.5%; top: 50%;"></div><div class="intersection-point point-dot" style="left: 25%; top: 50%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-black" style="left: 25%; top: 50%;"></div><div class="intersection-point point-dot" style="left: 37.5%; top: 50%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-white" style="left: 37.5%; top: 50%;"></div><div class="intersection-point point-dot" style="left: 50%; top: 50%;"></div><div class="intersection-point point-dot" style="left: 62.5%; top: 50%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-black" style="left: 62.5%; top: 50%;"></div><div class="intersection-point point-dot" style="left: 75%; top: 50%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-white" style="left: 75%; top: 50%;"></div><div class="intersection-point point-dot" style="left: 87.5%; top: 50%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-black" style="left: 87.5%; top: 50%;"></div><div class="intersection-point point-dot" style="left: 100%; top: 50%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-white" style="left: 100%; top: 50%;"></div><div class="intersection-point point-dot" style="left: 0%; top: 75%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-white" style="left: 0%; top: 75%;"></div><div class="intersection-point point-dot" style="left: 12.5%; top: 75%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-white" style="left: 12.5%; top: 75%;"></div><div class="intersection-point point-dot" style="left: 25%; top: 75%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-white" style="left: 25%; top: 75%;"></div><div class="intersection-point point-dot" style="left: 37.5%; top: 75%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-white" style="left: 37.5%; top: 75%;"></div><div class="intersection-point point-dot" style="left: 50%; top: 75%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-white" style="left: 50%; top: 75%;"></div><div class="intersection-point point-dot" style="left: 62.5%; top: 75%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-white" style="left: 62.5%; top: 75%;"></div><div class="intersection-point point-dot" style="left: 75%; top: 75%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-white" style="left: 75%; top: 75%;"></div><div class="intersection-point point-dot" style="left: 87.5%; top: 75%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-white" style="left: 87.5%; top: 75%;"></div><div class="intersection-point point-dot" style="left: 100%; top: 75%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-white" style="left: 100%; top: 75%;"></div><div class="intersection-point point-dot" style="left: 0%; top: 100%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-white" style="left: 0%; top: 100%;"></div><div class="intersection-point point-dot" style="left: 12.5%; top: 100%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-white" style="left: 12.5%; top: 100%;"></div><div class="intersection-point point-dot" style="left: 25%; top: 100%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-white" style="left: 25%; top: 100%;"></div><div class="intersection-point point-dot" style="left: 37.5%; top: 100%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-white" style="left: 37.5%; top: 100%;"></div><div class="intersection-point point-dot" style="left: 50%; top: 100%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-white" style="left: 50%; top: 100%;"></div><div class="intersection-point point-dot" style="left: 62.5%; top: 100%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-white" style="left: 62.5%; top: 100%;"></div><div class="intersection-point point-dot" style="left: 75%; top: 100%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-white" style="left: 75%; top: 100%;"></div><div class="intersection-point point-dot" style="left: 87.5%; top: 100%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-white" style="left: 87.5%; top: 100%;"></div><div class="intersection-point point-dot" style="left: 100%; top: 100%;"></div><div class="intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer piece-white" style="left: 100%; top: 100%;"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controles Inferiores -->
+        <div class="flex flex-wrap items-center justify-center gap-2.5 w-full">
+            <button id="btn-mode" class="px-3.5 py-1.5 bg-amber-800/60 hover:bg-amber-700/80 border border-amber-500/40 rounded-xl text-xs font-bold text-amber-200 flex items-center gap-1.5 transition-all">
+                <i class="fa-solid fa-users"></i> Modo: <span id="mode-text">2 Jogadores</span>
+            </button>
+            <button id="btn-tutorial" class="px-3.5 py-1.5 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 border border-amber-400/50 rounded-xl text-xs font-bold text-white flex items-center gap-1.5 shadow-md transition-all">
+                <i class="fa-solid fa-graduation-cap"></i> Aula Prática
+            </button>
+            <button id="btn-fullscreen" class="px-3.5 py-1.5 bg-amber-800/60 hover:bg-amber-700/80 border border-amber-500/40 rounded-xl text-xs font-bold text-amber-200 flex items-center gap-1.5 transition-all">
+                <i class="fa-solid fa-expand"></i> <span id="fullscreen-text">Tela Cheia</span>
+            </button>
+            <button id="btn-restart" class="px-3.5 py-1.5 bg-orange-800/60 hover:bg-orange-700/80 border border-orange-500/40 rounded-xl text-xs font-bold text-amber-200 flex items-center gap-1.5 transition-all">
+                <i class="fa-solid fa-rotate-right"></i> Reiniciar
+            </button>
+            <button id="btn-rules" class="px-3.5 py-1.5 bg-amber-950/60 hover:bg-amber-900/80 border border-amber-600/40 rounded-xl text-xs font-bold text-amber-200 flex items-center gap-1.5 transition-all">
+                <i class="fa-solid fa-book-open"></i> Regras
+            </button>
+        </div>
+    </main>
+
+    <!-- Rodapé -->
+    <footer class="text-center text-amber-200/50 text-[11px] my-2">
+        Fanorona Tradicional Malgache • Criado com Arte &amp; Tradição
+    </footer>
+
+    <!-- Modal do Tutorial (Aula Passo a Passo) -->
+    <div id="modal-tutorial" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-amber-950 border-2 border-amber-500 rounded-2xl p-5 max-w-md w-full shadow-2xl relative text-amber-100">
+            <div class="flex justify-between items-center border-b border-amber-700/60 pb-3 mb-3">
+                <div class="flex items-center gap-2">
+                    <span class="p-1.5 bg-amber-600 rounded-lg text-white text-xs"><i class="fa-solid fa-graduation-cap"></i></span>
+                    <h3 class="title-font text-base md:text-lg font-bold text-amber-300" id="tut-step-title">Aula de Fanorona</h3>
+                </div>
+                <button id="btn-exit-tut" class="text-xs px-2 py-1 bg-amber-900 hover:bg-amber-800 rounded border border-amber-700 text-amber-300">Sair da Aula</button>
+            </div>
+            
+            <p class="text-xs leading-relaxed text-amber-100/90 mb-4 min-h-[48px]" id="tut-step-text">
+                Bem-vindo! Vamos aprender as regras do Fanorona de forma simples e interativa no tabuleiro.
+            </p>
+
+            <div class="flex items-center justify-between border-t border-amber-700/60 pt-3">
+                <span class="text-[11px] font-semibold text-amber-400" id="tut-progress">Passo 1 de 5</span>
+                <div class="flex gap-2">
+                    <button id="btn-tut-next" class="px-4 py-1.5 bg-gradient-to-r from-amber-500 to-orange-500 text-amber-950 font-bold text-xs rounded-lg hover:from-amber-400 hover:to-orange-400 shadow-md">
+                        Próximo <i class="fa-solid fa-chevron-right ml-1"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Escolha do Tipo de Captura (Aproximação vs Afastamento) -->
+    <div id="modal-capture-choice" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-amber-950 border-2 border-amber-500 rounded-2xl p-6 max-w-sm w-full text-center shadow-2xl">
+            <h3 class="title-font text-xl font-bold text-amber-300 mb-2">Escolha o Tipo de Captura</h3>
+            <p class="text-xs text-amber-100/80 mb-6">
+                Sua jogada permite capturar peças inimigas em duas direções diferentes! Como deseja capturar?
+            </p>
+            <div class="flex flex-col gap-3">
+                <button id="btn-choice-approach" class="w-full py-3 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white font-bold rounded-xl shadow-lg text-sm flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-arrow-right-to-line"></i> Capturar por Aproximação
+                </button>
+                <button id="btn-choice-withdrawal" class="w-full py-3 bg-gradient-to-r from-amber-800 to-amber-900 hover:from-amber-700 hover:to-amber-800 text-amber-200 font-bold rounded-xl border border-amber-600/50 text-sm flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-arrow-right-from-line"></i> Capturar por Afastamento
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Vitória -->
+    <div id="modal-victory" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-gradient-to-b from-amber-900 to-amber-950 border-2 border-amber-400 rounded-3xl p-8 max-w-md w-full text-center shadow-2xl relative overflow-hidden">
+            <div class="text-5xl mb-4">👑</div>
+            <h2 class="title-font text-3xl font-extrabold text-amber-300 mb-2" id="winner-title">Vitória!</h2>
+            <p class="text-amber-100/90 text-sm mb-6" id="winner-message">O Clã Sol dominou todo o tabuleiro!</p>
+            <button id="btn-play-again" class="w-full py-3.5 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-400 hover:to-orange-400 text-amber-950 font-black rounded-xl shadow-xl text-base tracking-wider uppercase">
+                Jogar Novamente
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal de Regras -->
+    <div id="modal-rules-view" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-amber-950 border border-amber-600 rounded-2xl p-6 max-w-lg w-full max-h-[85vh] overflow-y-auto shadow-2xl">
+            <div class="flex items-center justify-between mb-4 border-b border-amber-700/50 pb-2">
+                <h3 class="title-font text-xl font-bold text-amber-300">Regras do Fanorona</h3>
+                <button id="btn-close-rules" class="text-amber-400 hover:text-amber-200 text-xl font-bold">×</button>
+            </div>
+            <div class="text-xs text-amber-100/80 space-y-3 leading-relaxed">
+                <p><strong class="text-amber-400">Objetivo:</strong> Capturar todas as peças adversárias ou deixá-lo sem movimentos possíveis.</p>
+                <p><strong class="text-amber-400">Movimentação:</strong> Mova uma peça para um vértice/ponto adjacente conectado por uma linha. Se houver oportunidade de captura, ela é obrigatória.</p>
+                <p><strong class="text-amber-400">Como Capturar:</strong></p>
+                <ul class="list-disc pl-5 space-y-1 text-amber-200/90">
+                    <li><strong>Aproximação:</strong> Mova sua peça em direção a uma linha de peças inimigas contíguas.</li>
+                    <li><strong>Afastamento:</strong> Mova sua peça para longe de uma linha de peças inimigas contíguas da qual estava adjacente.</li>
+                </ul>
+                <p><strong class="text-amber-400">Capturas Múltiplas:</strong> Após uma captura, se a mesma peça puder fazer novas capturas em direções diferentes, o jogador DEVE continuar a sequência. Não é permitido passar duas vezes pelo mesmo ponto na mesma rodada.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lógica do Jogo -->
+    <script>
+        // Configurações do Tabuleiro Fanorona (9x5 = 45 interseções)
+        const COLS = 9;
+        const ROWS = 5;
+        const EMPTY = 0;
+        const WHITE = 1;
+        const BLACK = 2;
+
+        let board = [];
+        let currentPlayer = WHITE; // WHITE começa
+        let vsAI = false;
+        let selectedPos = null; // {r, c}
+        let validMoves = []; // lista de {r, c, type, captured: []}
+        let chainState = {
+            inChain: false,
+            activePiece: null,
+            visitedPositions: [],
+            lastDirection: null
+        };
+
+        // Estado do Modo Tutorial
+        let isTutorialMode = false;
+        let tutStep = 0;
+
+        const tutorialSteps = [
+            {
+                title: "1. O Tabuleiro e o Objetivo",
+                text: "O Fanorona é jogado nas interseções (vértices) de uma grade 9x5. Seu objetivo é capturar todas as peças pretas do adversário!",
+                setup: () => {
+                    board = createEmptyBoard();
+                    board[2][2] = WHITE;
+                    board[2][4] = BLACK;
+                }
+            },
+            {
+                title: "2. Movimentação Básica",
+                text: "As peças andam 1 ponto por vez pelas linhas traçadas (horizontal, vertical e diagonal nas interseções conectadas). Clique na sua peça branca no centro para ver o movimento simples.",
+                setup: () => {
+                    board = createEmptyBoard();
+                    board[2][4] = WHITE;
+                }
+            },
+            {
+                title: "3. Captura por Aproximação",
+                text: "Para capturar por APROXIMAÇÃO, mova sua peça em direção à peça inimiga! Tente mover a peça branca até o ponto verde ao lado das pretas.",
+                setup: () => {
+                    board = createEmptyBoard();
+                    board[2][2] = WHITE;
+                    board[2][4] = BLACK;
+                    board[2][5] = BLACK;
+                }
+            },
+            {
+                title: "4. Captura por Afastamento",
+                text: "Para capturar por AFASTAMENTO, mova sua peça PARA LONGE da peça inimiga com a qual você estava encostado! Experimente se afastar das peças pretas.",
+                setup: () => {
+                    board = createEmptyBoard();
+                    board[2][3] = WHITE;
+                    board[2][2] = BLACK;
+                    board[2][1] = BLACK;
+                }
+            },
+            {
+                title: "5. Capturas em Série",
+                text: "Se após capturar você puder fazer outra captura em uma direção diferente com a mesma peça, você DEVE continuar! É assim que você elimina várias peças no mesmo turno.",
+                setup: () => {
+                    board = createEmptyBoard();
+                    board[2][2] = WHITE;
+                    board[2][4] = BLACK;
+                    board[0][3] = BLACK;
+                }
+            }
+        ];
+
+        // Elementos DOM
+        const boardCanvas = document.getElementById('board-canvas');
+        const boardSvg = document.getElementById('board-svg');
+        const boardPoints = document.getElementById('board-points');
+        const whiteCountEl = document.getElementById('white-count');
+        const blackCountEl = document.getElementById('black-count');
+        const turnBadge = document.getElementById('turn-badge');
+        const gameMessage = document.getElementById('game-message');
+        const endTurnBtn = document.getElementById('end-turn-btn');
+
+        // Modais
+        const tutModal = document.getElementById('modal-tutorial');
+        const tutTitleEl = document.getElementById('tut-step-title');
+        const tutTextEl = document.getElementById('tut-step-text');
+        const tutProgressEl = document.getElementById('tut-progress');
+        const tutNextBtn = document.getElementById('btn-tut-next');
+
+        const captureChoiceModal = document.getElementById('modal-capture-choice');
+        const victoryModal = document.getElementById('modal-victory');
+        const rulesModal = document.getElementById('modal-rules-view');
+
+        // Inicialização
+        window.addEventListener('DOMContentLoaded', () => {
+            initGame();
+            setupEventListeners();
+            window.addEventListener('resize', renderBoard);
+        });
+
+        function createEmptyBoard() {
+            const b = [];
+            for (let r = 0; r < ROWS; r++) {
+                b.push(new Array(COLS).fill(EMPTY));
+            }
+            return b;
+        }
+
+        function initGame() {
+            isTutorialMode = false;
+            // Configuração clássica de 22 peças brancas e 22 peças pretas
+            board = [
+                [BLACK, BLACK, BLACK, BLACK, BLACK, BLACK, BLACK, BLACK, BLACK],
+                [BLACK, BLACK, BLACK, BLACK, BLACK, BLACK, BLACK, BLACK, BLACK],
+                [BLACK, WHITE, BLACK, WHITE, EMPTY, BLACK, WHITE, BLACK, WHITE],
+                [WHITE, WHITE, WHITE, WHITE, WHITE, WHITE, WHITE, WHITE, WHITE],
+                [WHITE, WHITE, WHITE, WHITE, WHITE, WHITE, WHITE, WHITE, WHITE]
+            ];
+
+            currentPlayer = WHITE;
+            selectedPos = null;
+            validMoves = [];
+            resetChainState();
+
+            renderBoard();
+            updateUI();
+        }
+
+        function startTutorial() {
+            isTutorialMode = true;
+            tutStep = 0;
+            loadTutorialStep(0);
+        }
+
+        function loadTutorialStep(stepIdx) {
+            tutStep = stepIdx;
+            const step = tutorialSteps[stepIdx];
+
+            step.setup();
+            currentPlayer = WHITE;
+            selectedPos = null;
+            validMoves = [];
+            resetChainState();
+
+            tutTitleEl.innerText = step.title;
+            tutTextEl.innerText = step.text;
+            tutProgressEl.innerText = `Passo ${stepIdx + 1} de ${tutorialSteps.length}`;
+
+            tutNextBtn.innerText = stepIdx === tutorialSteps.length - 1 ? "Concluir Aula" : "Próximo Passo";
+
+            tutModal.classList.remove('hidden');
+            renderBoard();
+            updateUI();
+        }
+
+        function resetChainState() {
+            chainState = {
+                inChain: false,
+                activePiece: null,
+                visitedPositions: [],
+                lastDirection: null
+            };
+            endTurnBtn.classList.add('hidden');
+        }
+
+        // Calcula a posição física exacta (x,y em %) de cada vértice no tabuleiro
+        function getPointCoords(r, c) {
+            const xPct = (c / (COLS - 1)) * 100;
+            const yPct = (r / (ROWS - 1)) * 100;
+            return { xPct, yPct };
+        }
+
+        function renderBoard() {
+            boardSvg.innerHTML = '';
+            boardPoints.innerHTML = '';
+
+            // 1. Desenhar as Linhas no SVG
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    const p1 = getPointCoords(r, c);
+
+                    // Conectar na Horizontal
+                    if (c < COLS - 1) {
+                        const p2 = getPointCoords(r, c + 1);
+                        drawSvgLine(p1, p2);
+                    }
+                    // Conectar na Vertical
+                    if (r < ROWS - 1) {
+                        const p2 = getPointCoords(r + 1, c);
+                        drawSvgLine(p1, p2);
+                    }
+                    // Linhas Diagonais (em interseções onde r+c é par)
+                    if ((r + c) % 2 === 0) {
+                        if (r < ROWS - 1 && c < COLS - 1) {
+                            const p2 = getPointCoords(r + 1, c + 1);
+                            drawSvgLine(p1, p2);
+                        }
+                        if (r < ROWS - 1 && c > 0) {
+                            const p2 = getPointCoords(r + 1, c - 1);
+                            drawSvgLine(p1, p2);
+                        }
+                    }
+                }
+            }
+
+            // 2. Renderizar Vértices e Peças exatamente em cima dos cruzamentos das linhas
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    const coords = getPointCoords(r, c);
+
+                    // Ponto indicador de interseção no fundo
+                    const dot = document.createElement('div');
+                    dot.className = 'intersection-point point-dot';
+                    dot.style.left = `${coords.xPct}%`;
+                    dot.style.top = `${coords.yPct}%`;
+                    boardPoints.appendChild(dot);
+
+                    const pieceVal = board[r][c];
+
+                    // Renderizar a peça exatamente no vértice
+                    if (pieceVal !== EMPTY) {
+                        const pieceEl = document.createElement('div');
+                        pieceEl.className = `intersection-point piece w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs cursor-pointer ${pieceVal === WHITE ? 'piece-white' : 'piece-black'}`;
+                        pieceEl.style.left = `${coords.xPct}%`;
+                        pieceEl.style.top = `${coords.yPct}%`;
+
+                        if (selectedPos && selectedPos.r === r && selectedPos.c === c) {
+                            pieceEl.classList.add('selected');
+                        }
+
+                        pieceEl.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            handleCellClick(r, c);
+                        });
+
+                        boardPoints.appendChild(pieceEl);
+                    }
+
+                    // Se for um destino de movimento válido, adicionar o marcador interativo
+                    const isValidMove = validMoves.some(m => m.r === r && m.c === c);
+                    if (isValidMove) {
+                        const moveTarget = document.createElement('div');
+                        moveTarget.className = 'valid-move-target';
+                        moveTarget.style.left = `${coords.xPct}%`;
+                        moveTarget.style.top = `${coords.yPct}%`;
+
+                        moveTarget.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            handleCellClick(r, c);
+                        });
+
+                        boardPoints.appendChild(moveTarget);
+                    }
+                }
+            }
+        }
+
+        function drawSvgLine(p1, p2) {
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.setAttribute('x1', `${p1.xPct}%`);
+            line.setAttribute('y1', `${p1.yPct}%`);
+            line.setAttribute('x2', `${p2.xPct}%`);
+            line.setAttribute('y2', `${p2.yPct}%`);
+            line.setAttribute('stroke', '#f59e0b');
+            line.setAttribute('stroke-width', '2.5');
+            line.setAttribute('opacity', '0.65');
+            boardSvg.appendChild(line);
+        }
+
+        // Verifica se duas posições são vizinhas conectadas por linha
+        function isConnected(r1, c1, r2, c2) {
+            const dr = Math.abs(r1 - r2);
+            const dc = Math.abs(c1 - c2);
+
+            if (dr > 1 || dc > 1 || (dr === 0 && dc === 0)) return false;
+
+            // Ortogonal é sempre conectado
+            if (dr === 0 || dc === 0) return true;
+
+            // Diagonal só se a soma das coordenadas de origem for par
+            return (r1 + c1) % 2 === 0;
+        }
+
+        function handleCellClick(r, c) {
+            // Desabilitar clique do jogador se for a vez da IA
+            if (vsAI && currentPlayer === BLACK) return;
+
+            const piece = board[r][c];
+
+            // Em meio a um encadeamento (captura múltipla), só permite interagir com a mesma peça
+            if (chainState.inChain) {
+                if (selectedPos.r === r && selectedPos.c === c) return;
+                
+                const move = validMoves.find(m => m.r === r && m.c === c);
+                if (move) {
+                    executeMove(selectedPos, move);
+                }
+                return;
+            }
+
+            // Selecionar peça própria
+            if (piece === currentPlayer) {
+                const hasAnyCapture = playerHasCaptures(currentPlayer);
+
+                selectedPos = { r, c };
+                const moves = getMovesForPiece(r, c);
+
+                // Regra do Fanorona: Se houver captura no tabuleiro, é obrigatória
+                if (hasAnyCapture) {
+                    validMoves = moves.filter(m => m.captured.length > 0);
+                    if (validMoves.length === 0) {
+                        gameMessage.innerText = "Captura é obrigatória! Escolha uma peça com captura.";
+                    } else {
+                        gameMessage.innerText = "Peça selecionada. Faça sua captura!";
+                    }
+                } else {
+                    validMoves = moves;
+                    gameMessage.innerText = validMoves.length > 0 ? "Escolha o ponto de destino." : "Esta peça não possui movimentos.";
+                }
+
+                renderBoard();
+                return;
+            }
+
+            // Mover para casa/vértice livre
+            if (selectedPos && piece === EMPTY) {
+                const move = validMoves.find(m => m.r === r && m.c === c);
+                if (move) {
+                    executeMove(selectedPos, move);
+                }
+            }
+        }
+
+        // Avalia todos os movimentos possíveis de uma peça específica
+        function getMovesForPiece(r, c) {
+            const pieceColor = board[r][c];
+            const enemyColor = pieceColor === WHITE ? BLACK : WHITE;
+            const moves = [];
+
+            // 8 direções possíveis
+            const dirs = [
+                { dr: -1, dc: 0 }, { dr: 1, dc: 0 }, { dr: 0, dc: -1 }, { dr: 0, dc: 1 },
+                { dr: -1, dc: -1 }, { dr: -1, dc: 1 }, { dr: 1, dc: -1 }, { dr: 1, dc: 1 }
+            ];
+
+            for (const dir of dirs) {
+                const nr = r + dir.dr;
+                const nc = c + dir.dc;
+
+                if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && isConnected(r, c, nr, nc)) {
+                    if (board[nr][nc] === EMPTY) {
+
+                        // Se estiver em sequência (chain), não pode visitar posições repetidas
+                        if (chainState.inChain) {
+                            const isVisited = chainState.visitedPositions.some(p => p.r === nr && p.c === nc);
+                            if (isVisited) continue;
+
+                            // Nem repetir exatamente a mesma direção imediatamente
+                            if (chainState.lastDirection && chainState.lastDirection.dr === dir.dr && chainState.lastDirection.dc === dir.dc) {
+                                continue;
+                            }
+                        }
+
+                        // Captura por APROXIMAÇÃO
+                        const approachCaptured = getCapturedInDirection(nr, nc, dir.dr, dir.dc, enemyColor);
+
+                        // Captura por AFASTAMENTO
+                        const withdrawalCaptured = getCapturedInDirection(r, c, -dir.dr, -dir.dc, enemyColor);
+
+                        if (approachCaptured.length > 0 && withdrawalCaptured.length > 0) {
+                            moves.push({ r: nr, c: nc, type: 'CHOICE', dir, approachCaptured, withdrawalCaptured, captured: approachCaptured });
+                        } else if (approachCaptured.length > 0) {
+                            moves.push({ r: nr, c: nc, type: 'APPROACH', dir, captured: approachCaptured });
+                        } else if (withdrawalCaptured.length > 0) {
+                            moves.push({ r: nr, c: nc, type: 'WITHDRAWAL', dir, captured: withdrawalCaptured });
+                        } else {
+                            if (!chainState.inChain) {
+                                moves.push({ r: nr, c: nc, type: 'SIMPLE', dir, captured: [] });
+                            }
+                        }
+                    }
+                }
+            }
+
+            return moves;
+        }
+
+        // Obtém peças contíguas inimigas numa determinada direção
+        function getCapturedInDirection(startR, startC, dr, dc, enemyColor) {
+            const captured = [];
+            let currR = startR + dr;
+            let currC = startC + dc;
+
+            while (currR >= 0 && currR < ROWS && currC >= 0 && currC < COLS) {
+                if (board[currR][currC] === enemyColor) {
+                    captured.push({ r: currR, c: currC });
+                    currR += dr;
+                    currC += dc;
+                } else {
+                    break;
+                }
+            }
+            return captured;
+        }
+
+        function playerHasCaptures(player) {
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    if (board[r][c] === player) {
+                        const moves = getMovesForPiece(r, c);
+                        if (moves.some(m => m.captured.length > 0)) {
+                            return true;
+                        }
+                    }
+                }
+            }
+            return false;
+        }
+
+        function executeMove(from, move) {
+            if (move.type === 'CHOICE') {
+                if (vsAI && currentPlayer === BLACK) {
+                    if (move.approachCaptured.length >= move.withdrawalCaptured.length) {
+                        move.type = 'APPROACH';
+                        move.captured = move.approachCaptured;
+                    } else {
+                        move.type = 'WITHDRAWAL';
+                        move.captured = move.withdrawalCaptured;
+                    }
+                    applyMove(from, move);
+                } else {
+                    promptCaptureChoice(from, move);
+                }
+            } else {
+                applyMove(from, move);
+            }
+        }
+
+        function promptCaptureChoice(from, move) {
+            captureChoiceModal.classList.remove('hidden');
+
+            const btnApproach = document.getElementById('btn-choice-approach');
+            const btnWithdrawal = document.getElementById('btn-choice-withdrawal');
+
+            const handleChoice = (chosenType) => {
+                captureChoiceModal.classList.add('hidden');
+                btnApproach.onclick = null;
+                btnWithdrawal.onclick = null;
+
+                move.type = chosenType;
+                move.captured = chosenType === 'APPROACH' ? move.approachCaptured : move.withdrawalCaptured;
+                applyMove(from, move);
+            };
+
+            btnApproach.onclick = () => handleChoice('APPROACH');
+            btnWithdrawal.onclick = () => handleChoice('WITHDRAWAL');
+        }
+
+        function applyMove(from, move) {
+            // Mover Peça
+            board[move.r][move.c] = board[from.r][from.c];
+            board[from.r][from.c] = EMPTY;
+
+            // Remover peças capturadas
+            move.captured.forEach(p => {
+                board[p.r][p.c] = EMPTY;
+            });
+
+            // Registrar posição no histórico da rodada
+            if (!chainState.inChain) {
+                chainState.visitedPositions.push({ r: from.r, c: from.c });
+            }
+            chainState.visitedPositions.push({ r: move.r, c: move.c });
+            chainState.lastDirection = move.dir;
+
+            // Se foi uma captura, checar capturas em cadeia
+            if (move.captured.length > 0) {
+                chainState.inChain = true;
+                chainState.activePiece = { r: move.r, c: move.c };
+
+                selectedPos = { r: move.r, c: move.c };
+                const nextMoves = getMovesForPiece(move.r, move.c).filter(m => m.captured.length > 0);
+
+                if (nextMoves.length > 0) {
+                    validMoves = nextMoves;
+                    renderBoard();
+                    updateUI();
+                    gameMessage.innerText = "Captura em Série! Continue capturando ou finalize o turno.";
+                    endTurnBtn.classList.remove('hidden');
+
+                    if (vsAI && currentPlayer === BLACK) {
+                        setTimeout(makeAIMove, 700);
+                    }
+                    return;
+                }
+            }
+
+            finishTurn();
+        }
+
+        function finishTurn() {
+            resetChainState();
+            selectedPos = null;
+            validMoves = [];
+
+            if (isTutorialMode) {
+                renderBoard();
+                updateUI();
+                return;
+            }
+
+            // Alternar jogador
+            currentPlayer = currentPlayer === WHITE ? BLACK : WHITE;
+
+            renderBoard();
+            updateUI();
+
+            if (checkGameOver()) return;
+
+            if (vsAI && currentPlayer === BLACK) {
+                gameMessage.innerText = "O Clã Sombra (IA) está pensando...";
+                setTimeout(makeAIMove, 600);
+            }
+        }
+
+        function makeAIMove() {
+            let possibleMoves = [];
+
+            if (chainState.inChain) {
+                const r = chainState.activePiece.r;
+                const c = chainState.activePiece.c;
+                possibleMoves = getMovesForPiece(r, c).filter(m => m.captured.length > 0)
+                    .map(m => ({ from: { r, c }, move: m }));
+            } else {
+                const hasCaptures = playerHasCaptures(BLACK);
+
+                for (let r = 0; r < ROWS; r++) {
+                    for (let c = 0; c < COLS; c++) {
+                        if (board[r][c] === BLACK) {
+                            const moves = getMovesForPiece(r, c);
+                            const filtered = hasCaptures ? moves.filter(m => m.captured.length > 0) : moves;
+                            filtered.forEach(m => {
+                                possibleMoves.push({ from: { r, c }, move: m });
+                            });
+                        }
+                    }
+                }
+            }
+
+            if (possibleMoves.length === 0) {
+                if (chainState.inChain) {
+                    finishTurn();
+                } else {
+                    checkGameOver();
+                }
+                return;
+            }
+
+            possibleMoves.sort((a, b) => b.move.captured.length - a.move.captured.length);
+
+            const bestCaptureCount = possibleMoves[0].move.captured.length;
+            const topMoves = possibleMoves.filter(m => m.move.captured.length === bestCaptureCount);
+            const chosen = topMoves[Math.floor(Math.random() * topMoves.length)];
+
+            selectedPos = chosen.from;
+            executeMove(chosen.from, chosen.move);
+        }
+
+        function countPieces() {
+            let white = 0, black = 0;
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    if (board[r][c] === WHITE) white++;
+                    if (board[r][c] === BLACK) black++;
+                }
+            }
+            return { white, black };
+        }
+
+        function checkGameOver() {
+            if (isTutorialMode) return false;
+
+            const counts = countPieces();
+
+            if (counts.black === 0) {
+                showVictoryModal("Clã Sol (Branco) Venceu!", "Todas as peças inimigas foram eliminadas do tabuleiro!");
+                return true;
+            }
+            if (counts.white === 0) {
+                showVictoryModal("Clã Sombra (Preto) Venceu!", "Todas as peças inimigas foram eliminadas do tabuleiro!");
+                return true;
+            }
+
+            let hasMoves = false;
+            const hasCaptures = playerHasCaptures(currentPlayer);
+
+            for (let r = 0; r < ROWS && !hasMoves; r++) {
+                for (let c = 0; c < COLS && !hasMoves; c++) {
+                    if (board[r][c] === currentPlayer) {
+                        const moves = getMovesForPiece(r, c);
+                        if (hasCaptures) {
+                            if (moves.some(m => m.captured.length > 0)) hasMoves = true;
+                        } else {
+                            if (moves.length > 0) hasMoves = true;
+                        }
+                    }
+                }
+            }
+
+            if (!hasMoves) {
+                const winner = currentPlayer === WHITE ? "Clã Sombra (Preto)" : "Clã Sol (Branco)";
+                showVictoryModal(`${winner} Venceu!`, "O oponente ficou sem movimentos válidos!");
+                return true;
+            }
+
+            return false;
+        }
+
+        function updateUI() {
+            const counts = countPieces();
+            whiteCountEl.innerText = counts.white;
+            blackCountEl.innerText = counts.black;
+
+            if (isTutorialMode) {
+                turnBadge.innerText = "Modo Aula Prática";
+                turnBadge.className = "px-3.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest bg-amber-500 text-amber-950 shadow-md";
+            } else if (currentPlayer === WHITE) {
+                turnBadge.innerText = "Vez do Clã Sol (Branco)";
+                turnBadge.className = "px-3.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest bg-amber-100 text-amber-950 shadow-md";
+            } else {
+                turnBadge.innerText = "Vez do Clã Sombra (Preto)";
+                turnBadge.className = "px-3.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest bg-gray-900 text-gray-100 border border-gray-600 shadow-md";
+            }
+
+            if (!chainState.inChain && !isTutorialMode) {
+                gameMessage.innerText = currentPlayer === WHITE || !vsAI 
+                    ? "Selecione uma peça para jogar." 
+                    : "IA pensando...";
+            }
+        }
+
+        function showVictoryModal(title, message) {
+            document.getElementById('winner-title').innerText = title;
+            document.getElementById('winner-message').innerText = message;
+            victoryModal.classList.remove('hidden');
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    console.log("Modo tela cheia não suportado ou bloqueado:", err);
+                });
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            }
+        }
+
+        function setupEventListeners() {
+            document.getElementById('btn-mode').addEventListener('click', () => {
+                vsAI = !vsAI;
+                document.getElementById('mode-text').innerText = vsAI ? "Contra IA" : "2 Jogadores";
+                initGame();
+            });
+
+            document.getElementById('btn-tutorial').addEventListener('click', () => {
+                startTutorial();
+            });
+
+            document.getElementById('btn-exit-tut').addEventListener('click', () => {
+                tutModal.classList.add('hidden');
+                initGame();
+            });
+
+            tutNextBtn.addEventListener('click', () => {
+                if (tutStep < tutorialSteps.length - 1) {
+                    loadTutorialStep(tutStep + 1);
+                } else {
+                    tutModal.classList.add('hidden');
+                    initGame();
+                }
+            });
+
+            document.getElementById('btn-fullscreen').addEventListener('click', toggleFullscreen);
+
+            document.addEventListener('fullscreenchange', () => {
+                const btnIcon = document.querySelector('#btn-fullscreen i');
+                const fsText = document.getElementById('fullscreen-text');
+                if (document.fullscreenElement) {
+                    btnIcon.className = 'fa-solid fa-compress';
+                    if (fsText) fsText.innerText = 'Sair Tela Cheia';
+                } else {
+                    btnIcon.className = 'fa-solid fa-expand';
+                    if (fsText) fsText.innerText = 'Tela Cheia';
+                }
+            });
+
+            document.getElementById('btn-restart').addEventListener('click', () => {
+                initGame();
+            });
+
+            endTurnBtn.addEventListener('click', () => {
+                finishTurn();
+            });
+
+            document.getElementById('btn-rules').addEventListener('click', () => {
+                rulesModal.classList.remove('hidden');
+            });
+            document.getElementById('btn-close-rules').addEventListener('click', () => {
+                rulesModal.classList.add('hidden');
+            });
+
+            document.getElementById('btn-play-again').addEventListener('click', () => {
+                victoryModal.classList.add('hidden');
+                initGame();
+            });
+        }
+    </script>
+
+    <script src="common.js"></script>
+</body></html>
