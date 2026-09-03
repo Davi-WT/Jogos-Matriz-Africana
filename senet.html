@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Jogue uma reconstrução moderna do Senet, o célebre jogo de percurso do Egito Antigo.">
+    <title>Senet — Jogos de Matriz Africana</title>
+    <link rel="stylesheet" href="common.css"><link rel="stylesheet" href="new-games.css">
+</head>
+<body class="game-page">
+    <main class="game-main">
+        <header class="game-heading"><div><p class="game-kicker">Egito Antigo · percurso e sorte</p><h1>Senet</h1><p class="game-heading-copy">Lance os quatro bastões e conduza suas cinco peças pela trilha em forma de “S”. Troque de lugar com rivais e atravesse as casas do além.</p></div><span class="variant-badge">Reconstrução Kendall/Bell · 2 jogadores</span></header>
+        <section class="play-layout" aria-label="Partida de Senet">
+            <aside class="control-panel">
+                <div class="status-card" id="status-card" aria-live="polite"><span class="status-label">Agora no jogo</span><span class="status-text" id="status-text">Jogador 1: lance os bastões.</span></div>
+                <div class="player-list">
+                    <div class="player-card active" data-player="1"><span class="piece-swatch p1"></span><span><span class="player-name">Jogador 1</span><span class="player-detail">Peças cônicas</span></span><strong class="player-score" id="off-p1">0/5</strong></div>
+                    <div class="player-card" data-player="2"><span class="piece-swatch p2"></span><span><span class="player-name">Jogador 2</span><span class="player-detail">Peças carretel</span></span><strong class="player-score" id="off-p2">0/5</strong></div>
+                </div>
+                <div class="mini-stats"><div class="mini-stat"><span>Bastões</span><strong id="roll-value">—</strong></div><div class="mini-stat"><span>Saídas</span><strong id="total-off">0</strong></div></div>
+                <div class="action-grid"><button class="game-button primary" id="roll-button">Lançar bastões</button><button class="game-button" id="rules-button">Ver regras</button><button class="game-button" id="restart-button">Reiniciar</button></div>
+                <p class="tip">Resultados 1, 4 e 5 dão outro turno. Duplas vizinhas se protegem; três peças seguidas formam uma barreira.</p>
+            </aside>
+            <div class="board-panel">
+                <div class="throw-sticks" id="sticks" aria-label="Quatro bastões de lançamento"><span class="stick"></span><span class="stick"></span><span class="stick"></span><span class="stick"></span></div>
+                <div class="board-caption"><span><strong>Trilha:</strong> 1 → 30 em forma de S</span><span>Toque numa peça após lançar</span></div>
+                <div class="grid-board senet" id="board" aria-label="Tabuleiro de Senet com 30 casas"></div>
+            </div>
+        </section>
+        <section class="heritage-note"><span class="heritage-icon" aria-hidden="true">☀</span><div><strong>Passagem pelo outro mundo</strong>O Senet foi jogado por milênios no Egito e ganhou sentido funerário: o percurso passou a simbolizar a viagem da alma. Nenhum conjunto completo de regras antigas sobreviveu; por isso toda versão atual é uma reconstrução.</div></section>
+    </main>
+    <dialog class="rules-dialog" id="rules-dialog"><div class="rules-dialog-content"><h2>Como jogar Senet</h2><ol><li>Lance quatro bastões. Uma face clara vale 1; duas, 2; três, 3; quatro, 4; nenhuma, 5.</li><li>Escolha uma peça e avance o valor obtido pela trilha numerada em “S”.</li><li>Ao cair sobre uma peça rival desprotegida, as duas trocam de lugar. Duas peças aliadas vizinhas se protegem; três formam uma barreira que não pode ser atravessada.</li><li>Toda peça deve parar na Casa da Felicidade (26). A Água (27) devolve a peça à Casa do Renascimento (15). As casas 28 e 29 são protegidas.</li><li>Saia da 28 com 3, da 29 com 2 ou da 30 com 1. Quem retirar as cinco peças primeiro vence.</li></ol><h3>Sobre esta versão</h3><p class="history">Como as regras originais se perderam, usamos uma adaptação didática da reconstrução Kendall/Bell. Se o lançamento não permitir nenhum avanço, o turno passa.</p><button id="close-rules">Entendi, vamos jogar</button></div></dialog>
+    <div class="win-overlay" id="win-overlay" hidden><div class="win-card"><div class="win-symbol" aria-hidden="true">☀</div><h2 id="win-title"></h2><p id="win-message"></p><button class="game-button primary" id="play-again">Jogar novamente</button></div></div>
+    <footer>Senet · uma reconstrução lúdica do percurso egípcio.</footer>
+    <script src="common.js"></script><script src="new-games.js"></script><script src="senet.js"></script>
+</body>
+</html>

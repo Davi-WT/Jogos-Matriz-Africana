@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Jogue Seega, jogo tradicional de cerco do norte da África, em um tabuleiro interativo 5 por 5.">
+    <title>Seega — Jogos de Matriz Africana</title>
+    <link rel="stylesheet" href="common.css"><link rel="stylesheet" href="new-games.css">
+</head>
+<body class="game-page">
+    <main class="game-main">
+        <header class="game-heading"><div><p class="game-kicker">Egito e norte da África · captura por cerco</p><h1>Seega</h1><p class="game-heading-copy">O tabuleiro começa vazio. Posicione suas pedras e depois deslize-as para cercar as peças rivais entre duas das suas.</p></div><span class="variant-badge">Tabuleiro 5×5 · 2 jogadores</span></header>
+        <section class="play-layout" aria-label="Partida de Seega">
+            <aside class="control-panel">
+                <div class="status-card" id="status-card" aria-live="polite"><span class="status-label">Agora no jogo</span><span class="status-text" id="status-text">Jogador 1: coloque duas peças.</span></div>
+                <div class="player-list">
+                    <div class="player-card active" data-player="1"><span class="piece-swatch p1"></span><span><span class="player-name">Jogador 1</span><span class="player-detail"><span id="hand-p1">12</span> na mão</span></span><strong class="player-score" id="count-p1">0</strong></div>
+                    <div class="player-card" data-player="2"><span class="piece-swatch p2"></span><span><span class="player-name">Jogador 2</span><span class="player-detail"><span id="hand-p2">12</span> na mão</span></span><strong class="player-score" id="count-p2">0</strong></div>
+                </div>
+                <div class="mini-stats"><div class="mini-stat"><span>Etapa</span><strong id="phase-label">Colocar</strong></div><div class="mini-stat"><span>Nesta vez</span><strong id="placed-label">0/2</strong></div></div>
+                <div class="action-grid"><button class="game-button primary" id="restart-button">Nova partida</button><button class="game-button" id="rules-button">Ver regras</button></div>
+                <p class="tip">Dica: entrar entre duas peças inimigas é seguro. A captura só ocorre quando você fecha o cerco pelo lado de fora.</p>
+            </aside>
+            <div class="board-panel">
+                <div class="board-caption"><span><strong>Centro marcado:</strong> livre só na fase de movimento</span><span id="board-hint">Coloque 2 pedras por vez</span></div>
+                <div class="grid-board square" id="board" aria-label="Tabuleiro de Seega 5 por 5"></div>
+            </div>
+        </section>
+        <section class="heritage-note"><span class="heritage-icon" aria-hidden="true">◇</span><div><strong>Estratégia nas areias</strong>O Seega pertence a uma família de jogos de cerco praticada no Egito, Sudão e em outras regiões do norte da África. Tabuleiros podem ser riscados diretamente no chão e variam de tamanho conforme a tradição local.</div></section>
+    </main>
+    <dialog class="rules-dialog" id="rules-dialog"><div class="rules-dialog-content"><h2>Como jogar Seega</h2><ol><li>Na primeira etapa, cada jogador coloca duas de suas 12 peças por turno. A casa central fica proibida.</li><li>Quando as 24 peças estiverem no tabuleiro, o Jogador 1 inicia o movimento levando uma peça à casa central.</li><li>Depois, deslize uma peça por vez para uma casa vazia vizinha, apenas na horizontal ou vertical.</li><li>Capture uma peça inimiga ao prendê-la entre a peça que acabou de mover e outra peça sua. O centro protege quem estiver nele.</li><li>Uma captura concede outra jogada. Se alguém estiver bloqueado, o rival joga novamente. Vence quem reduzir o oponente a uma peça.</li></ol><h3>Variante adotada</h3><p class="history">O Seega possui variantes regionais. Esta versão usa o tabuleiro 5×5, 12 peças por lado e captura simultânea em mais de uma direção.</p><button id="close-rules">Entendi, vamos jogar</button></div></dialog>
+    <div class="win-overlay" id="win-overlay" hidden><div class="win-card"><div class="win-symbol" aria-hidden="true">◇</div><h2 id="win-title"></h2><p id="win-message"></p><button class="game-button primary" id="play-again">Jogar novamente</button></div></div>
+    <footer>Seega · posicionar, cercar e abrir caminhos.</footer>
+    <script src="common.js"></script><script src="new-games.js"></script><script src="seega.js"></script>
+</body>
+</html>

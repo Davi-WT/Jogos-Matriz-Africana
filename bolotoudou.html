@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Jogue Bolotoudou, jogo tradicional da África Ocidental, em um tabuleiro interativo 5 por 6.">
+    <title>Bolotoudou — Jogos de Matriz Africana</title>
+    <link rel="stylesheet" href="common.css"><link rel="stylesheet" href="new-games.css">
+</head>
+<body class="game-page">
+    <main class="game-main">
+        <header class="game-heading"><div><p class="game-kicker">África Ocidental · formação de trios</p><h1>Bolotoudou</h1><p class="game-heading-copy">Prepare o terreno sem formar trios. Depois, mova suas pedras para alinhar três e capturar uma peça rival junto a uma das extremidades.</p></div><span class="variant-badge">Tabuleiro 5×6 · 2 jogadores</span></header>
+        <section class="play-layout" aria-label="Partida de Bolotoudou">
+            <aside class="control-panel">
+                <div class="status-card" id="status-card" aria-live="polite"><span class="status-label">Agora no jogo</span><span class="status-text" id="status-text">Jogador 1: coloque duas peças sem formar trio.</span></div>
+                <div class="player-list">
+                    <div class="player-card active" data-player="1"><span class="piece-swatch p1"></span><span><span class="player-name">Jogador 1</span><span class="player-detail"><span id="hand-p1">12</span> na mão</span></span><strong class="player-score" id="count-p1">0</strong></div>
+                    <div class="player-card" data-player="2"><span class="piece-swatch p2"></span><span><span class="player-name">Jogador 2</span><span class="player-detail"><span id="hand-p2">12</span> na mão</span></span><strong class="player-score" id="count-p2">0</strong></div>
+                </div>
+                <div class="mini-stats"><div class="mini-stat"><span>Etapa</span><strong id="phase-label">Colocar</strong></div><div class="mini-stat"><span>Nesta vez</span><strong id="placed-label">0/2</strong></div></div>
+                <div class="action-grid"><button class="game-button primary" id="restart-button">Nova partida</button><button class="game-button" id="rules-button">Ver regras</button></div>
+                <p class="tip">Dica: uma peça rival só pode ser retirada se estiver imediatamente além de uma das pontas do trio recém-formado.</p>
+            </aside>
+            <div class="board-panel">
+                <div class="board-caption"><span><strong>Alinhamentos:</strong> apenas horizontal e vertical</span><span id="board-hint">Trios são proibidos nesta etapa</span></div>
+                <div class="grid-board bolotoudou" id="board" aria-label="Tabuleiro de Bolotoudou 5 por 6"></div>
+            </div>
+        </section>
+        <section class="heritage-note"><span class="heritage-icon" aria-hidden="true">≡</span><div><strong>Pedras, gravetos e memória</strong>O Bolotoudou é associado à África Ocidental e à região do Sudão. Tradicionalmente, materiais simples — como pedras e gravetos — distinguem os lados em um tabuleiro traçado no solo.</div></section>
+    </main>
+    <dialog class="rules-dialog" id="rules-dialog"><div class="rules-dialog-content"><h2>Como jogar Bolotoudou</h2><ol><li>Cada pessoa recebe 12 peças. Alternem colocando duas peças por turno em casas vazias.</li><li>Durante a colocação, é proibido completar três peças próprias consecutivas na horizontal ou vertical.</li><li>Depois de colocar todas, mova uma peça por turno para uma casa vazia vizinha, sem diagonais e sem saltos.</li><li>Ao formar um trio que inclua a peça movida, retire uma peça rival imediatamente junto a uma das extremidades desse trio.</li><li>Quando um jogador fica com apenas duas peças, perde a partida.</li></ol><h3>Variante adotada</h3><p class="history">Há diferenças regionais sobre alinhamentos reutilizados e quantidade de peças colocadas por vez. Esta versão exige que o novo trio contenha a peça recém-movida e usa colocação em duplas.</p><button id="close-rules">Entendi, vamos jogar</button></div></dialog>
+    <div class="win-overlay" id="win-overlay" hidden><div class="win-card"><div class="win-symbol" aria-hidden="true">≡</div><h2 id="win-title"></h2><p id="win-message"></p><button class="game-button primary" id="play-again">Jogar novamente</button></div></div>
+    <footer>Bolotoudou · preparar, alinhar e capturar.</footer>
+    <script src="common.js"></script><script src="new-games.js"></script><script src="bolotoudou.js"></script>
+</body>
+</html>

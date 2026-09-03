@@ -37,9 +37,10 @@
         .guide p, .guide li { color: #d3b98d; font-size: .86rem; line-height: 1.6; }
         .guide ol { margin: 0; padding-left: 1.2rem; }
         .guide li + li { margin-top: .45rem; }
-        .legend { display: grid; grid-template-columns: repeat(3, 1fr); gap: .65rem; }
+        .legend { display: grid; grid-template-columns: repeat(4, 1fr); gap: .65rem; }
         .legend span { display: block; padding: .75rem; text-align: center; color: #dec69b; background: rgba(19,10,2,.45); border-radius: .65rem; font-size: .75rem; }
-        @media (max-width: 860px) { .game-grid { grid-template-columns: repeat(2, 1fr); } .guide { grid-template-columns: 1fr; } }
+        @media (min-width: 861px) { .game-card:nth-child(10) { grid-column: 2; } }
+        @media (max-width: 860px) { .game-grid { grid-template-columns: repeat(2, 1fr); } .guide { grid-template-columns: 1fr; } .legend { grid-template-columns: repeat(2, 1fr); } }
         @media (max-width: 560px) { .home-main { padding-top: 3rem; } .game-grid { grid-template-columns: 1fr; } .section-heading { align-items: start; flex-direction: column; } .legend { grid-template-columns: 1fr; } }
     </style>
 </head>
@@ -48,7 +49,7 @@
         <section class="hero" aria-labelledby="home-title">
             <p class="eyebrow">Projeto estudantil · cultura, memória e estratégia</p>
             <h1 id="home-title">Jogos de Matriz Africana</h1>
-            <p class="hero-copy">Seis jogos, seis caminhos para conhecer tradições africanas por meio do raciocínio, da convivência e do brincar. Escolha uma experiência e consulte as regras dentro de cada jogo.</p>
+            <p class="hero-copy">Dez jogos, dez caminhos para conhecer tradições africanas por meio do raciocínio, da convivência e do brincar. Escolha uma experiência e consulte as regras dentro de cada jogo.</p>
             <div class="hero-actions">
                 <a class="primary-action" href="#jogos">Escolher um jogo</a>
                 <a class="secondary-action" href="#como-jogar">Como usar a coleção</a>
@@ -67,12 +68,16 @@
                 <a class="game-card" href="shisima.html"><div class="card-top"><span class="number">JOGO 04</span><span class="origin">Quênia</span></div><div class="board-symbol" aria-hidden="true">✳</div><h3>Shisima</h3><p>Seja veloz como a água e alinhe suas três peças no tabuleiro.</p><span class="play-label">Abrir jogo →</span></a>
                 <a class="game-card" href="tsoroyematatu.html"><div class="card-top"><span class="number">JOGO 05</span><span class="origin">Zimbábue</span></div><div class="board-symbol" aria-hidden="true">△</div><h3>Tsoro Yematatu</h3><p>Posicione e mova três peças até criar uma linha vencedora.</p><span class="play-label">Abrir jogo →</span></a>
                 <a class="game-card" href="yote.html"><div class="card-top"><span class="number">JOGO 06</span><span class="origin">África Ocidental</span></div><div class="board-symbol" aria-hidden="true">▦</div><h3>Yoté</h3><p>Capture por saltos e escolha uma segunda peça adversária para retirar.</p><span class="play-label">Abrir jogo →</span></a>
+                <a class="game-card" href="alquerque.html"><div class="card-top"><span class="number">JOGO 07</span><span class="origin">Norte da África</span></div><div class="board-symbol" aria-hidden="true">╳</div><h3>Alquerque</h3><p>Siga as linhas, realize capturas obrigatórias e encadeie seus saltos.</p><span class="play-label">Abrir jogo →</span></a>
+                <a class="game-card" href="senet.html"><div class="card-top"><span class="number">JOGO 08</span><span class="origin">Egito</span></div><div class="board-symbol lines" aria-hidden="true">▤▤▤</div><h3>Senet</h3><p>Lance os bastões e atravesse as casas especiais do percurso em S.</p><span class="play-label">Abrir jogo →</span></a>
+                <a class="game-card" href="seega.html"><div class="card-top"><span class="number">JOGO 09</span><span class="origin">Norte da África</span></div><div class="board-symbol" aria-hidden="true">⊞</div><h3>Seega</h3><p>Posicione suas pedras e capture cercando o adversário pelos dois lados.</p><span class="play-label">Abrir jogo →</span></a>
+                <a class="game-card" href="bolotoudou.html"><div class="card-top"><span class="number">JOGO 10</span><span class="origin">África Ocidental</span></div><div class="board-symbol" aria-hidden="true">≡</div><h3>Bolotoudou</h3><p>Forme trios ortogonais para retirar as peças junto às extremidades.</p><span class="play-label">Abrir jogo →</span></a>
             </div>
         </section>
 
         <section id="como-jogar" class="guide" aria-label="Guia da coleção">
             <div><h2>Como começar</h2><ol><li>Escolha um jogo acima.</li><li>Abra “Regras” ou “Tutorial” antes da primeira partida.</li><li>Use “Início” na barra superior para voltar à coleção.</li></ol></div>
-            <div><h2>O que você vai encontrar</h2><div class="legend"><span><strong>Captura</strong><br>Fanorona e Yoté</span><span><strong>Semeadura</strong><br>Mancala</span><span><strong>Alinhamento</strong><br>Morabaraba, Shisima e Tsoro</span></div></div>
+            <div><h2>O que você vai encontrar</h2><div class="legend"><span><strong>Captura</strong><br>Fanorona, Yoté e Alquerque</span><span><strong>Semeadura</strong><br>Mancala</span><span><strong>Linhas e cerco</strong><br>Morabaraba, Shisima, Tsoro, Seega e Bolotoudou</span><span><strong>Percurso</strong><br>Senet</span></div></div>
         </section>
     </main>
     <footer>Uma coleção de jogos tradicionais africanos recriada por estudantes.</footer>

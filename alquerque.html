@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Jogue Alquerque de 12, um clássico jogo de captura, em uma versão interativa para duas pessoas.">
+    <title>Alquerque — Jogos de Matriz Africana</title>
+    <link rel="stylesheet" href="common.css">
+    <link rel="stylesheet" href="new-games.css">
+</head>
+<body class="game-page">
+    <main class="game-main">
+        <header class="game-heading">
+            <div>
+                <p class="game-kicker">Norte da África · captura por salto</p>
+                <h1>Alquerque</h1>
+                <p class="game-heading-copy">Atravesse as linhas do tabuleiro, encadeie saltos e reduza o exército adversário. A captura, quando disponível, é obrigatória.</p>
+            </div>
+            <span class="variant-badge">Alquerque de 12 · 2 jogadores</span>
+        </header>
+
+        <section class="play-layout" aria-label="Partida de Alquerque">
+            <aside class="control-panel">
+                <div class="status-card" id="status-card" aria-live="polite">
+                    <span class="status-label">Agora no jogo</span>
+                    <span class="status-text" id="status-text">Jogador 1 começa. Escolha uma peça.</span>
+                </div>
+                <div class="player-list">
+                    <div class="player-card active" data-player="1"><span class="piece-swatch p1"></span><span><span class="player-name">Jogador 1</span><span class="player-detail">Pedras douradas</span></span><strong class="player-score" id="count-p1">12</strong></div>
+                    <div class="player-card" data-player="2"><span class="piece-swatch p2"></span><span><span class="player-name">Jogador 2</span><span class="player-detail">Pedras verdes</span></span><strong class="player-score" id="count-p2">12</strong></div>
+                </div>
+                <div class="mini-stats"><div class="mini-stat"><span>Fase</span><strong>Captura</strong></div><div class="mini-stat"><span>Regra-chave</span><strong>Salto</strong></div></div>
+                <div class="action-grid"><button class="game-button primary" id="restart-button">Nova partida</button><button class="game-button" id="rules-button">Ver regras</button></div>
+                <p class="tip">Dica: os pontos com diagonais oferecem mais rotas, mas também ficam expostos a saltos em mais direções.</p>
+            </aside>
+
+            <div class="board-panel">
+                <div class="board-caption"><span><strong>Selecione</strong> uma peça e depois o destino</span><span id="move-note">Capturas têm prioridade</span></div>
+                <div class="alquerque-board" aria-label="Tabuleiro de Alquerque">
+                    <svg class="alquerque-lines" id="board-lines" viewBox="0 0 100 100" aria-hidden="true"></svg>
+                    <div class="node-layer" id="board"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="heritage-note"><span class="heritage-icon" aria-hidden="true">✦</span><div><strong>Um tabuleiro viajante</strong>O Alquerque foi documentado no mundo árabe medieval e sua família de jogos circulou entre o norte da África e a Península Ibérica. Como ocorre com muitos jogos antigos, há variações; esta página usa uma versão moderna amplamente praticada.</div></section>
+    </main>
+
+    <dialog class="rules-dialog" id="rules-dialog"><div class="rules-dialog-content"><h2>Como jogar Alquerque</h2><ol><li>Cada pessoa começa com 12 peças; o ponto central fica vazio.</li><li>Mova uma peça para um ponto vizinho vazio, seguindo uma linha.</li><li>Para capturar, salte uma peça adversária adjacente e pouse no ponto vazio logo depois dela.</li><li>Se houver uma captura, ela é obrigatória. Depois de saltar, continue com a mesma peça enquanto houver outra captura.</li><li>Vence quem retirar todas as peças rivais ou deixar o adversário sem movimento.</li></ol><h3>Variante adotada</h3><p class="history">As regras antigas não chegaram completas até nós. Aqui, as peças podem avançar em qualquer direção indicada pelas linhas e a captura é obrigatória.</p><button id="close-rules">Entendi, vamos jogar</button></div></dialog>
+    <div class="win-overlay" id="win-overlay" hidden><div class="win-card"><div class="win-symbol" aria-hidden="true">✦</div><h2 id="win-title">Vitória!</h2><p id="win-message"></p><button class="game-button primary" id="play-again">Jogar novamente</button></div></div>
+    <footer>Alquerque · estratégia, leitura de rotas e captura.</footer>
+    <script src="common.js"></script><script src="new-games.js"></script><script src="alquerque.js"></script>
+</body>
+</html>
