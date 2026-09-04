@@ -6,12 +6,11 @@
         'shisima.html': { place: 'Quênia', players: '1–2 jogadores', kind: 'Alinhamento' },
         'tsoroyematatu.html': { place: 'Zimbábue', players: '1–2 jogadores', kind: 'Alinhamento' },
         'yote.html': { place: 'África Ocidental', players: '2 jogadores', kind: 'Captura' },
-        'alquerque.html': { place: 'Norte da África', players: '2 jogadores', kind: 'Captura' },
         'senet.html': { place: 'Egito', players: '2 jogadores', kind: 'Percurso' },
         'seega.html': { place: 'Norte da África', players: '2 jogadores', kind: 'Cerco' },
         'bolotoudou.html': { place: 'África Ocidental', players: '2 jogadores', kind: 'Alinhamento' },
-        'index.html': { place: '10 tradições', players: 'Para jogar em dupla', kind: 'Estratégia' },
-        '': { place: '10 tradições', players: 'Para jogar em dupla', kind: 'Estratégia' }
+        'index.html': { place: '9 tradições', players: 'Para jogar em dupla', kind: 'Estratégia' },
+        '': { place: '9 tradições', players: 'Para jogar em dupla', kind: 'Estratégia' }
     };
 
     function buildTopbar() {
